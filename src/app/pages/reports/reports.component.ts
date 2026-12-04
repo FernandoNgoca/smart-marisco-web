@@ -5,6 +5,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { PageEvent } from '@angular/material/paginator';
 import { environment } from 'src/environments/environment';
+import { PAYMENT_METHODS } from '@app/shared/models/sale';
 interface Column { label: string; kind: string; }
 interface Report { title: string; period: string; generatedAt: string; columns: Column[]; rows: (string | number)[][];
   totalElements: number; metrics: { label: string; value: number; kind: string }[]; }
@@ -16,6 +17,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
     to: new FormControl(this.date(this.today)), search: new FormControl(''), filter: new FormControl(''), seller: new FormControl('') });
   readonly types = [
     { value: 'sales', label: 'Vendas', hint: 'Vendas concluídas e faturação', icon: 'fa-receipt' },
+    { value: 'cash', label: 'Fecho de caixa', hint: 'Totais por forma de pagamento', icon: 'fa-cash-register' },
     { value: 'stock', label: 'Stock atual', hint: 'Quantidades e valor em armazém', icon: 'fa-boxes-stacked' },
     { value: 'movements', label: 'Movimentos', hint: 'Entradas e saídas de stock', icon: 'fa-right-left' }
   ];
@@ -39,6 +41,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void { if (this.exporting) this.printWindow?.close(); this.destroyed.next(); this.destroyed.complete(); this.cancel.next(); this.cancel.complete(); }
   get invalidDates(): boolean { const {type,from,to}=this.form.getRawValue(); return type !== 'stock' && (!from || !to || from > to); }
+  readonly paymentMethods = PAYMENT_METHODS;
+  get bySales(): boolean { return ['sales', 'cash'].includes(this.form.controls.type.value ?? ''); }
   selectType(type: string): void {
     if (this.exporting || this.form.controls.type.value === type) return;
     this.form.patchValue({ type, filter: '', search: '', seller: '' });

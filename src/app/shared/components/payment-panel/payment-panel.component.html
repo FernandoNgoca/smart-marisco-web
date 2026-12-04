@@ -1,0 +1,32 @@
+<fieldset class="payment" [disabled]="disabled">
+  <legend>Forma de pagamento</legend>
+  <div class="methods" role="radiogroup" aria-label="Forma de pagamento">
+    <button type="button" *ngFor="let option of methods" role="radio" [attr.aria-checked]="method === option.value"
+      [class.selected]="method === option.value" (click)="choose(option.value)">
+      <i class="fa-solid" [ngClass]="option.icon" aria-hidden="true"></i>{{ option.label }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="isCash">
+    <label class="field">
+      <span>Valor entregue (MT)</span>
+      <input type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"
+        [value]="received" (input)="setReceived($any($event.target).value)" />
+    </label>
+    <div class="quick" *ngIf="suggestions.length">
+      <button type="button" *ngFor="let value of suggestions; let first = first" (click)="setReceived(value)">
+        {{ first ? 'Exato' : (value | mtzCurrency) }}
+      </button>
+    </div>
+    <p class="change" *ngIf="change !== null" [class.short]="change < 0" role="status">
+      <ng-container *ngIf="change >= 0">Troco <strong>{{ change | mtzCurrency }}</strong></ng-container>
+      <ng-container *ngIf="change < 0">Faltam <strong>{{ -change | mtzCurrency }}</strong></ng-container>
+    </p>
+  </ng-container>
+
+  <label class="field" *ngIf="method && !isCash">
+    <span>Referência (opcional)</span>
+    <input type="text" maxlength="60" autocomplete="off" placeholder="Ex: código da transação"
+      [value]="reference" (input)="setReference($any($event.target).value)" />
+  </label>
+</fieldset>

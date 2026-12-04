@@ -35,11 +35,18 @@
         <button type="button" (click)="setPeriod('year')">Este ano</button>
       </div>
     </ng-container>
-    <label class="field grow" *ngIf="form.controls.type.value === 'sales'">Registado por
+    <label class="field grow" *ngIf="bySales">Registado por
       <input formControlName="seller" maxlength="100" placeholder="Todos os utilizadores" />
     </label>
-    <label class="field grow" *ngIf="form.controls.type.value !== 'sales'">Produto
+    <label class="field grow" *ngIf="!bySales">Produto
       <input formControlName="search" maxlength="100" placeholder="Nome ou código" />
+    </label>
+    <label class="field" *ngIf="bySales">Pagamento
+      <select formControlName="filter">
+        <option value="">Todos</option>
+        <option *ngFor="let method of paymentMethods" [value]="method.value">{{ method.label }}</option>
+        <option value="NONE">Não registado</option>
+      </select>
     </label>
     <label class="field" *ngIf="form.controls.type.value === 'stock'">Estado
       <select formControlName="filter">

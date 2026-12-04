@@ -147,11 +147,13 @@
         <span>Total</span>
         <strong>{{ valueSale | mtzCurrency }}</strong>
       </div>
+      <app-payment-panel class="cart-payment" *ngIf="saleItems.length" [total]="valueSale" [disabled]="isSaving"
+        (paymentChange)="payment = $event"></app-payment-panel>
       <button
         mat-raised-button
         type="button"
         class="app-button btn-add finish"
-        [disabled]="isSaving || isAdding || saleItems.length === 0"
+        [disabled]="isSaving || isAdding || saleItems.length === 0 || !payment"
         (click)="processSale()"
       >
         <i class="fa-solid" [class.fa-check]="!isSaving" [class.fa-spinner]="isSaving"></i>

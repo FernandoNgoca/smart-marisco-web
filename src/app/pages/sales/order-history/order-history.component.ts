@@ -7,7 +7,8 @@ import { MatSort } from '@angular/material/sort';
 import { HistoryFilter, HistorySummary, SaleService } from '@app/services/sale.service';
 import { SnackbarService } from '@app/services/snackbar.service';
 import { ViewOrderComponent } from '@app/shared/dialog/sales/view-order/view-order.component';
-import { Sale } from '@app/shared/models/sale';
+import { CompleteOrderComponent } from '@app/shared/dialog/sales/complete-order/complete-order.component';
+import { Payment, Sale } from '@app/shared/models/sale';
 import { StatusOption } from '../history-filters/history-filters.component';
 
 @Component({
@@ -124,15 +125,18 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
   changeState(sale: Sale, complete: boolean): void {
     if (this.busyId !== null || !sale.id || sale.version == null) return;
     this.busyId = sale.id;
-    this.dialog.open(ConfirmDialogComponent, {
-      width: '420px', data: {
-        title: complete ? 'Concluir pedido' : 'Cancelar pedido',
-        message: complete ? 'Concluir este pedido? O stock será verificado e descontado agora.' : 'Cancelar este pedido? Esta ação não pode ser desfeita.',
-        confirmText: complete ? 'Concluir' : 'Cancelar pedido', cancelText: 'Voltar', color: complete ? 'primary' : 'warn'
-      }
-    }).afterClosed().pipe(takeUntil(this.destroyed)).subscribe(confirmed => {
-      if (!confirmed) { this.busyId = null; return; }
-      const request = complete ? this.saleService.completeOrder(sale.id!, sale.version!) : this.saleService.cancelOrder(sale.id!, sale.version!);
+    // Concluir pede a forma de pagamento; cancelar só pede confirmação.
+    const dialog = complete
+      ? this.dialog.open(CompleteOrderComponent, { width: '520px', maxWidth: '95vw', data: { sale } })
+      : this.dialog.open(ConfirmDialogComponent, {
+        width: '420px', data: {
+          title: 'Cancelar pedido', message: 'Cancelar este pedido? Esta ação não pode ser desfeita.',
+          confirmText: 'Cancelar pedido', cancelText: 'Voltar', color: 'warn'
+        }
+      });
+    dialog.afterClosed().pipe(takeUntil(this.destroyed)).subscribe((result: Payment | boolean | undefined) => {
+      if (!result) { this.busyId = null; return; }
+      const request = complete ? this.saleService.completeOrder(sale.id!, sale.version!, result as Payment) : this.saleService.cancelOrder(sale.id!, sale.version!);
       request.pipe(takeUntil(this.destroyed), finalize(() => { this.busyId = null; })).subscribe({
         next: () => { this.snackbar.success(complete ? 'Pedido concluído.' : 'Pedido cancelado.'); this.loadOrders(); this.loadSummary(); },
         error: error => { this.snackbar.error(error.error?.detail || error.error?.message || 'Não foi possível atualizar o pedido.'); this.loadOrders(); }

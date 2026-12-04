@@ -12,6 +12,7 @@ import { StockService } from '@app/services/stock.service';
 import { Client } from '@app/shared/models/client';
 import { Product } from '@app/shared/models/product';
 import { Sale, SaleItem, SaleRequest, SaleStatus } from '@app/shared/models/sale';
+import { PaymentPanelComponent, PaymentState } from '@app/shared/components/payment-panel/payment-panel.component';
 
 @Component({
   selector: 'app-sale',
@@ -21,6 +22,9 @@ import { Sale, SaleItem, SaleRequest, SaleStatus } from '@app/shared/models/sale
 export class SaleComponent implements OnInit, OnDestroy {
 
   @ViewChild('quantityInput') quantityInput?: ElementRef<HTMLInputElement>;
+  @ViewChild(PaymentPanelComponent) paymentPanel?: PaymentPanelComponent;
+  /** Pagamento escolhido no carrinho; null enquanto faltar a forma ou o valor entregue. */
+  payment: PaymentState = null;
 
   dataSource = new MatTableDataSource<SaleItem>();
   saleItems: SaleItem[] = [];
@@ -256,12 +260,17 @@ export class SaleComponent implements OnInit, OnDestroy {
       );
       return;
     }
+    if (!this.payment) {
+      this.snackbar.error('Escolha a forma de pagamento e, em numerário, o valor entregue.');
+      return;
+    }
 
     this.saleRequest = {
       sale: {
         clientId: this.selectedClient?.id,
         totalValue: this.sale.totalValue,
-        saleStatus: SaleStatus.COMPLETED
+        saleStatus: SaleStatus.COMPLETED,
+        ...this.payment
       },
       items: this.saleItems
     };
@@ -286,6 +295,7 @@ export class SaleComponent implements OnInit, OnDestroy {
         this.form.reset();
         this.form.get('clientId')?.enable();
         this.valueSale = 0;
+        this.paymentPanel?.reset();
         this.loadingProducts();
         if (saved?.id) void this.router.navigate(['/sales/receipt', saved.id]);
       },

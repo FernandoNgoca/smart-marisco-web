@@ -44,5 +44,11 @@
   <p *ngIf="missingPrices" class="note">Esta venda antiga não tem todos os preços por artigo guardados. O total apresentado é o registado na venda.</p>
   <p *ngIf="sale.roundingAdjustment" class="note">Acerto de arredondamento: {{sale.roundingAdjustment | mtzCurrency}}</p>
   <div class="total"><span>Total</span><strong>{{sale.total | mtzCurrency}}</strong></div>
+  <dl class="payment" *ngIf="sale.payment">
+    <dt>Pagamento</dt><dd>{{sale.payment.label}}</dd>
+    <ng-container *ngIf="sale.payment.reference"><dt>Referência</dt><dd>{{sale.payment.reference}}</dd></ng-container>
+    <ng-container *ngIf="sale.payment.amountReceived !== null"><dt>Valor entregue</dt><dd>{{sale.payment.amountReceived | mtzCurrency}}</dd></ng-container>
+    <ng-container *ngIf="sale.payment.change !== null"><dt>Troco</dt><dd>{{sale.payment.change | mtzCurrency}}</dd></ng-container>
+  </dl>
   <p class="thanks">Obrigado pela preferência.</p>
 </article>
