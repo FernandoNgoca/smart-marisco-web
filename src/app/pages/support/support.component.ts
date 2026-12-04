@@ -1,6 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Subject, takeUntil } from 'rxjs';
 import { AuthService } from '@app/services/auth.service';
-import { SUPPORT_CONTACT } from '@app/config/support.config';
+import { SnackbarService } from '@app/services/snackbar.service';
+import { SupportContact, SupportContactService } from '@app/services/support-contact.service';
 
 interface HelpTopic {
   title: string;
@@ -21,9 +24,19 @@ interface Question {
   templateUrl: './support.component.html',
   styleUrls: ['./support.component.scss']
 })
-export class SupportComponent {
+export class SupportComponent implements OnInit, OnDestroy {
   query = '';
-  readonly contact = SUPPORT_CONTACT;
+  contact: SupportContact = { email: '', whatsapp: '', hours: '' };
+  contactLoaded = false;
+  editing = false;
+  saving = false;
+  saveError = '';
+  readonly contactForm = new FormGroup({
+    email: new FormControl('', [Validators.email, Validators.maxLength(120)]),
+    whatsapp: new FormControl('', [Validators.pattern(/^\+?[\d\s().-]{9,24}$/)]),
+    hours: new FormControl('', [Validators.maxLength(120)])
+  });
+  private destroyed = new Subject<void>();
   readonly topics: HelpTopic[] = [
     {title:'Registar uma venda', icon:'fa-cart-shopping', route:'/sales/sale', linkLabel:'Abrir Nova venda', audience:'business',
       steps:['Em Vendas › Nova venda, clique no produto, escreva a quantidade e carregue em Enter.', 'Repita para outros produtos; o mesmo produto soma à linha existente. Pode corrigir a quantidade diretamente no carrinho.', 'Escolha o cliente se quiser (sem cliente fica “Consumidor final”) e clique em Finalizar venda. O recibo abre a seguir.']},
@@ -53,7 +66,37 @@ export class SupportComponent {
     {title:'O que fazer quando a sessão termina?', answer:'Inicie sessão novamente. Se houver uma operação por confirmar, consulte o histórico antes de a repetir para verificar se foi concluída.', audience:'all'},
     {title:'Que informações devo enviar ao reportar um problema?', answer:'Indique a tela, os passos que realizou, a hora aproximada e a mensagem de erro. Se possível, inclua uma captura sem palavras-passe, tokens ou dados pessoais desnecessários.', audience:'all'}
   ];
-  constructor(private auth: AuthService) {}
+  constructor(private auth: AuthService, private contacts: SupportContactService, private snackbar: SnackbarService) {}
+
+  ngOnInit(): void {
+    this.contacts.get().pipe(takeUntil(this.destroyed)).subscribe({
+      next: contact => { this.contact = contact; this.contactLoaded = true; },
+      error: () => { this.contactLoaded = true; }
+    });
+  }
+
+  ngOnDestroy(): void { this.destroyed.next(); this.destroyed.complete(); }
+
+  /** Só o Administrador edita os contactos (a API também o exige). */
+  get canEditContacts(): boolean { return this.auth.hasAnyRole(['ROLE_ADMIN']); }
+
+  startEditing(): void {
+    this.contactForm.reset({ ...this.contact, whatsapp: this.contact.whatsapp ? '+' + this.contact.whatsapp : '' });
+    this.saveError = '';
+    this.editing = true;
+  }
+
+  saveContacts(): void {
+    if (this.contactForm.invalid || this.saving) { this.contactForm.markAllAsTouched(); return; }
+    const value = this.contactForm.getRawValue();
+    this.saving = true;
+    this.saveError = '';
+    this.contacts.update({ email: value.email ?? '', whatsapp: value.whatsapp ?? '', hours: value.hours ?? '' })
+      .pipe(takeUntil(this.destroyed)).subscribe({
+        next: contact => { this.contact = contact; this.saving = false; this.editing = false; this.snackbar.success('Contactos de suporte guardados.'); },
+        error: error => { this.saving = false; this.saveError = error.error?.detail || error.error?.message || 'Não foi possível guardar os contactos.'; }
+      });
+  }
   private allowed(audience: Question['audience']): boolean {
     if (audience === 'all') return true;
     if (this.auth.hasAnyRole(['ROLE_ADMIN'])) return audience === 'admin';
