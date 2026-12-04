@@ -9,10 +9,10 @@
     >
       <mat-icon>{{ menuOpened ? 'menu_open' : 'menu' }}</mat-icon>
     </button>
-    <a routerLink="/" mat-button class="logo">
-      <img src="assets/log.png" class="logo-img" width="56" height="56" alt="" />
-      <span class="title" *ngIf="!popText || !menuTitle">Mariscos do Índico</span>
-      <span class="title" *ngIf="popText && menuTitle">Mariscos do Índico - {{menuTitle}}</span>
+    <a routerLink="/" mat-button class="logo" *ngIf="company.company$ | async as brand">
+      <img [src]="logo(brand)" class="logo-img" width="56" height="56" alt="" />
+      <span class="title" *ngIf="!popText || !menuTitle">{{ brand.name }}</span>
+      <span class="title" *ngIf="popText && menuTitle">{{ brand.name }} - {{menuTitle}}</span>
     </a>
     <div class="content-center">
       <button

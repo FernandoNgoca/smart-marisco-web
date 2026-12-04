@@ -13,8 +13,13 @@
     <div class="brand">
       <img [src]="logoUrl" alt="" class="logo" />
       <div>
-        <h2>Mariscos do Índico</h2>
+        <h2>{{ companyService.current.name }}</h2>
         <p>Recibo de venda</p>
+        <p class="company" *ngIf="companyService.current.nuit">NUIT {{ companyService.current.nuit }}</p>
+        <p class="company" *ngIf="companyService.current.address">{{ companyService.current.address }}</p>
+        <p class="company" *ngIf="companyService.current.phone || companyService.current.email">
+          {{ companyService.current.phone }}<ng-container *ngIf="companyService.current.phone && companyService.current.email"> · </ng-container>{{ companyService.current.email }}
+        </p>
       </div>
     </div>
     <div class="meta">
@@ -50,5 +55,5 @@
     <ng-container *ngIf="sale.payment.amountReceived !== null"><dt>Valor entregue</dt><dd>{{sale.payment.amountReceived | mtzCurrency}}</dd></ng-container>
     <ng-container *ngIf="sale.payment.change !== null"><dt>Troco</dt><dd>{{sale.payment.change | mtzCurrency}}</dd></ng-container>
   </dl>
-  <p class="thanks">Obrigado pela preferência.</p>
+  <p class="thanks" *ngIf="companyService.current.receiptFooter">{{ companyService.current.receiptFooter }}</p>
 </article>

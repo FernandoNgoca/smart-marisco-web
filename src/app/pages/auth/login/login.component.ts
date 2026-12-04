@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, finalize, takeUntil } from 'rxjs';
 import { AuthService } from '@app/services/auth.service';
+import { CompanyService, companyLogo } from '@app/services/company.service';
 
 @Component({
   selector: 'app-login',
@@ -13,6 +14,7 @@ import { AuthService } from '@app/services/auth.service';
 export class LoginComponent implements OnDestroy {
   hidePassword = true;
   readonly year = new Date().getFullYear();
+  readonly logo = companyLogo;
   form: FormGroup;
   error: string | null = null;
   isLoading = false;
@@ -22,7 +24,8 @@ export class LoginComponent implements OnDestroy {
     private fb: FormBuilder,
     private auth: AuthService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    public companyService: CompanyService
   ) {
     this.form = this.fb.group({
       username: ['', [Validators.required, Validators.pattern(/.*\S.*/)]],

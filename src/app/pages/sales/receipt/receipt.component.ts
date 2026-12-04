@@ -3,16 +3,17 @@ import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { CompanyService, companyLogo } from '@app/services/company.service';
 interface Receipt {id:number;date:string;client:string;operator:string;total:number;roundingAdjustment:number;items:{product:string;unit:string;quantity:number;unitPrice:number|null;subtotal:number|null}[];
   payment:{method:string|null;label:string;reference:string|null;amountReceived:number|null;change:number|null};}
 @Component({selector:'app-receipt',templateUrl:'./receipt.component.html',styleUrls:['./receipt.component.scss']})
 export class ReceiptComponent implements OnInit,OnDestroy {
   receipt:Receipt|null=null;loading=false;error='';printError='';
-  // URL absoluto para o logótipo continuar a carregar na janela de impressão.
-  readonly logoUrl=new URL('assets/log.png',document.baseURI).href;
+  // Logótipo da empresa (ou o original em URL absoluto) para carregar também na janela de impressão.
+  get logoUrl():string {return companyLogo(this.companyService.current);}
   @ViewChild('paper') paper?:ElementRef<HTMLElement>;
   private destroyed=new Subject<void>();
-  constructor(private route:ActivatedRoute,private http:HttpClient){}
+  constructor(private route:ActivatedRoute,private http:HttpClient,public companyService:CompanyService){}
   ngOnInit():void {this.load();}
   ngOnDestroy():void {this.destroyed.next();this.destroyed.complete();}
   quantity(value:number):string {return new Intl.NumberFormat('pt-MZ',{maximumFractionDigits:3}).format(value);}
@@ -50,5 +51,5 @@ const RECEIPT_PRINT_CSS=`
   .numeric{text-align:right;white-space:nowrap}thead{display:table-header-group}tr{break-inside:avoid}
   .total{display:flex;justify-content:flex-end;align-items:baseline;gap:16px;padding:12px 8px;border-top:2px solid #0f2537}.total span{color:#5b6b7a}.total strong{font-size:22px}
   .payment{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:0 0 0 auto;max-width:280px;padding:4px 8px 0;font-size:13px}.payment dt{color:#5b6b7a}.payment dd{margin:0;text-align:right}
-  .note{font-size:12px;color:#5b6b7a}.thanks{margin-top:20px;text-align:center;color:#5b6b7a;font-size:13px}
+  .note{font-size:12px;color:#5b6b7a}.thanks{margin-top:20px;text-align:center;color:#5b6b7a;font-size:13px}.company{margin:2px 0 0;font-size:11px;color:#5b6b7a}
   @media print{th{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:15mm}}`;

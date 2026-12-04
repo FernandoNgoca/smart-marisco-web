@@ -6,6 +6,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { PageEvent } from '@angular/material/paginator';
 import { environment } from 'src/environments/environment';
 import { PaymentMethodOption, PaymentMethodService } from '@app/services/payment-method.service';
+import { CompanyService, companyLogo } from '@app/services/company.service';
 interface Column { label: string; kind: string; }
 interface Report { title: string; period: string; generatedAt: string; columns: Column[]; rows: (string | number)[][];
   totalElements: number; metrics: { label: string; value: number; kind: string }[]; }
@@ -33,7 +34,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
   private destroyed = new Subject<void>();
   private cancel = new Subject<void>();
   private printWindow: Window | null = null;
-  constructor(private http: HttpClient, private route: ActivatedRoute, private paymentMethodService: PaymentMethodService) {}
+  readonly logo = companyLogo;
+  constructor(private http: HttpClient, private route: ActivatedRoute, private paymentMethodService: PaymentMethodService, public companyService: CompanyService) {}
   ngOnInit(): void {
     this.paymentMethodService.list().pipe(takeUntil(this.destroyed)).subscribe({ next: methods => this.paymentMethods = methods, error: () => this.paymentMethods = [] });
     const params = this.route.snapshot.queryParamMap;
@@ -133,8 +135,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
     const add=(tag:string,text:string,parent:HTMLElement=doc.body,className='')=>{const el=doc.createElement(tag);el.textContent=text;if(className)el.className=className;parent.appendChild(el);return el;};
     const toolbar=add('div','',doc.body,'toolbar');const button=add('button','Imprimir / Guardar como PDF',toolbar);button.onclick=()=>win.print();
     const header=add('header','');
-    const logo=doc.createElement('img');logo.alt='';logo.src=new URL('assets/log.png',document.baseURI).href;header.appendChild(logo);
-    const brand=add('div','',header,'brand');add('strong','Mariscos do Índico',brand);add('span','Gestão de vendas de mariscos',brand);
+    const logo=doc.createElement('img');logo.alt='';logo.src=companyLogo(this.companyService.current);header.appendChild(logo);
+    const brand=add('div','',header,'brand');add('strong',this.companyService.current.name,brand);add('span','Gestão de vendas de mariscos',brand);
     const meta=add('div','',header,'meta');add('h1',report.title,meta);add('div',this.period(report.period),meta);add('div',`Gerado em ${this.format(report.generatedAt,'date')}`,meta);
     const metrics=add('div','',doc.body,'metrics');
     report.metrics.forEach(m=>{const box=add('div','',metrics,'metric');add('span',m.label,box);add('strong',this.format(m.value,m.kind),box);});
@@ -142,7 +144,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
     report.columns.forEach(c=>add('th',c.label,headRow,['money','number'].includes(c.kind)?'numeric':''));
     const body=add('tbody','',table);
     report.rows.forEach(row=>{const tr=add('tr','',body);row.forEach((value,i)=>add('td',this.format(value,report.columns[i].kind),tr,['money','number'].includes(report.columns[i].kind)?'numeric':''));});
-    const footer=add('footer','');add('span',`Mariscos do Índico · ${report.title}`,footer);add('span',`${report.totalElements} ${report.totalElements===1?'registo':'registos'}`,footer);
+    const footer=add('footer','');add('span',`${this.companyService.current.name} · ${report.title}`,footer);add('span',`${report.totalElements} ${report.totalElements===1?'registo':'registos'}`,footer);
     // Imprime depois de o logótipo carregar (ou falhar), para não sair em branco.
     let printed=false;const go=()=>{if(printed||win.closed)return;printed=true;win.focus();win.print();};
     logo.onload=()=>setTimeout(go,100);logo.onerror=go;setTimeout(go,1500);

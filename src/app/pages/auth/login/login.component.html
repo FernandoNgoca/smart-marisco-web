@@ -1,9 +1,10 @@
+<ng-container *ngIf="companyService.company$ | async as company">
 <main class="login-page">
   <!-- Painel da marca (escondido em ecrãs pequenos, onde só fica o logótipo por cima do formulário). -->
   <aside class="brand-panel" aria-hidden="true">
     <div class="brand-top">
-      <span class="brand-logo"><img src="assets/log.png" alt="" /></span>
-      <span class="brand-name">Mariscos do Índico</span>
+      <span class="brand-logo"><img [src]="logo(company)" alt="" /></span>
+      <span class="brand-name">{{ company.name }}</span>
     </div>
     <div class="brand-copy">
       <h2>Gestão de vendas e stock de mariscos</h2>
@@ -13,13 +14,13 @@
         <li><i class="fa-solid fa-file-lines"></i> Relatórios em PDF e Excel</li>
       </ul>
     </div>
-    <p class="brand-footer">© {{ year }} Mariscos do Índico</p>
+    <p class="brand-footer">© {{ year }} {{ company.name }}</p>
   </aside>
 
   <section class="form-panel" aria-labelledby="login-title">
     <div class="form-box">
-      <img src="assets/log.png" alt="" class="mobile-logo" width="72" height="72" />
-      <p class="mobile-brand">Mariscos do Índico</p>
+      <img [src]="logo(company)" alt="" class="mobile-logo" width="72" height="72" />
+      <p class="mobile-brand">{{ company.name }}</p>
       <h1 id="login-title">Bem-vindo de volta</h1>
       <p class="subtitle">Inicie sessão para continuar.</p>
 
@@ -75,3 +76,5 @@
     </div>
   </section>
 </main>
+
+</ng-container>

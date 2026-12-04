@@ -4,6 +4,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { AuthService } from '@app/services/auth.service';
 import { SnackbarService } from '@app/services/snackbar.service';
 import { SupportContact, SupportContactService } from '@app/services/support-contact.service';
+import { CompanyService, companyLogo } from '@app/services/company.service';
 
 interface HelpTopic {
   title: string;
@@ -66,7 +67,9 @@ export class SupportComponent implements OnInit, OnDestroy {
     {title:'O que fazer quando a sessão termina?', answer:'Inicie sessão novamente. Se houver uma operação por confirmar, consulte o histórico antes de a repetir para verificar se foi concluída.', audience:'all'},
     {title:'Que informações devo enviar ao reportar um problema?', answer:'Indique a tela, os passos que realizou, a hora aproximada e a mensagem de erro. Se possível, inclua uma captura sem palavras-passe, tokens ou dados pessoais desnecessários.', audience:'all'}
   ];
-  constructor(private auth: AuthService, private contacts: SupportContactService, private snackbar: SnackbarService) {}
+  readonly logo = companyLogo;
+
+  constructor(private auth: AuthService, private contacts: SupportContactService, private snackbar: SnackbarService, public companyService: CompanyService) {}
 
   ngOnInit(): void {
     this.contacts.get().pipe(takeUntil(this.destroyed)).subscribe({

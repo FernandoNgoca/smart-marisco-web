@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LoadingService } from '@app/services/loading.service';
+import { CompanyService, companyLogo } from '@app/services/company.service';
 
 @Component({
   selector: 'app-loading',
@@ -11,7 +12,7 @@ import { LoadingService } from '@app/services/loading.service';
       <div class="loading-content" role="status" aria-live="polite" aria-atomic="true">
         <div class="loading-mark" aria-hidden="true">
           <span class="loading-ring"></span>
-          <img src="assets/log.png" width="56" height="56" alt="">
+          <img [src]="logo" width="56" height="56" alt="">
         </div>
         <p class="loading-title">A carregar…</p>
         <p class="loading-text">Aguarde um instante.</p>
@@ -94,5 +95,7 @@ import { LoadingService } from '@app/services/loading.service';
 })
 export class LoadingComponent {
   loading$ = this.loadingService.loading$;
-  constructor(private loadingService: LoadingService) {}
+  constructor(private loadingService: LoadingService, private company: CompanyService) {}
+
+  get logo(): string { return companyLogo(this.company.current); }
 }

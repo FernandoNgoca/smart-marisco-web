@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AuthService } from '@app/services/auth.service';
 import { ThemeService } from '@app/services/theme.service';
+import { CompanyService, companyLogo } from '@app/services/company.service';
 
 @Component({
   selector: 'app-toolbar-menu',
@@ -15,10 +16,11 @@ export class ToolbarMenuComponent implements OnInit {
   @Output() toggleMenu = new EventEmitter<void>();
 
   userName: string = '';
+  readonly logo = companyLogo;
 
 
 
-  constructor(private authService: AuthService, public themeService: ThemeService) {
+  constructor(private authService: AuthService, public themeService: ThemeService, public company: CompanyService) {
   }
 
   ngOnInit(): void {
