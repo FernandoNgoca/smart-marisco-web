@@ -2,6 +2,17 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 
+/** Margem do período: revenue e cost só incluem vendas com custo guardado; as antigas contam em uncostedSales. */
+export interface Margin {
+  revenue: number;
+  cost: number;
+  gross: number;
+  percent: number;
+  uncostedSales: number;
+  losses: number;
+  real: number;
+}
+
 export interface DashboardSummary {
   revenueToday: number;
   revenueMonth: number;
@@ -34,4 +45,6 @@ export interface DashboardOverview {
   restock: { id: number; name: string; unit: string; quantity: number }[];
   dailySales: { name: string; value: number; revenue: number }[];
   topProducts: { image?: string | null; name: string; unit: string; quantity: number }[];
+  margin: Margin;
+  previousMargin: Margin;
 }

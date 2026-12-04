@@ -18,6 +18,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
   readonly types = [
     { value: 'sales', label: 'Vendas', hint: 'Vendas concluídas e faturação', icon: 'fa-receipt' },
     { value: 'cash', label: 'Fecho de caixa', hint: 'Totais por forma de pagamento', icon: 'fa-cash-register' },
+    { value: 'products', label: 'Vendas por produto', hint: 'Quantidades, faturação e margem', icon: 'fa-fish' },
     { value: 'stock', label: 'Stock atual', hint: 'Quantidades e valor em armazém', icon: 'fa-boxes-stacked' },
     { value: 'movements', label: 'Movimentos', hint: 'Entradas e saídas de stock', icon: 'fa-right-left' }
   ];
@@ -77,7 +78,10 @@ export class ReportsComponent implements OnInit, OnDestroy {
         error:()=>{this.loading=false;this.error='Não foi possível carregar o relatório. Tente novamente.';}});
   }
   page(event:PageEvent):void {this.pageIndex=event.pageIndex;this.pageSize=event.pageSize;this.load();}
-  format(value:string|number,kind:string):string {
+  format(value:string|number|null,kind:string):string {
+    // Vazio = sem valor (por exemplo, custo de uma venda antiga); não é zero.
+    if(value===null || value==='') return kind==='text' ? '' : '—';
+    if(kind==='percent') return `${new Intl.NumberFormat('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1}).format(Number(value))}%`;
     if(kind==='money') return `${new Intl.NumberFormat('pt-MZ',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value))} MT`;
     if(kind==='number') return new Intl.NumberFormat('pt-PT',{maximumFractionDigits:3}).format(Number(value));
     if(kind==='date' && value) return new Date(value).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});

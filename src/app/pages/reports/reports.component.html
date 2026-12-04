@@ -39,7 +39,7 @@
       <input formControlName="seller" maxlength="100" placeholder="Todos os utilizadores" />
     </label>
     <label class="field grow" *ngIf="!bySales">Produto
-      <input formControlName="search" maxlength="100" placeholder="Nome ou código" />
+      <input formControlName="search" maxlength="100" [placeholder]="form.controls.type.value === 'products' ? 'Produto, código ou espécie' : 'Nome ou código'" />
     </label>
     <label class="field" *ngIf="bySales">Pagamento
       <select formControlName="filter">

@@ -26,7 +26,7 @@ p { margin: 0; }
 // Tipo de relatório como cartões.
 .report-types {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 
@@ -135,7 +135,7 @@ p { margin: 0; }
 .counters-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 20px 0 24px; }
 .counter-card { border: 1px solid var(--app-border); border-radius: 12px; padding: 20px; background: var(--app-surface); }
 .counter-card p { font-size: 13px; color: var(--app-muted); }
-.counter-card strong { display: block; margin-top: 14px; font-size: clamp(22px, 2.1vw, 30px); font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.counter-card strong { display: block; margin-top: 14px; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .featured { background: var(--app-header); color: white; border-color: transparent; }
 .featured p { color: rgba(255, 255, 255, .8); }
 
@@ -146,11 +146,9 @@ p { margin: 0; }
 .error { color: var(--app-danger); padding: 12px 0; }
 
 .app-data-table.mat-table .numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+// Muitas colunas: as palavras ficam inteiras e a tabela desliza na horizontal quando não cabe.
+.app-data-table.mat-table td.mat-cell { overflow-wrap: normal; word-break: normal; }
 .app-data-table.mat-table td.empty { padding: 32px 16px; text-align: center; color: var(--app-muted); i { margin-right: 6px; } }
-
-@media (max-width: 1100px) {
-  .report-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
 @media (max-width: 900px) {
   .report-types { grid-template-columns: minmax(0, 1fr); }
