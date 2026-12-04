@@ -1,4 +1,5 @@
-import { ProductPhotoComponent, ProductPhotoDialogComponent } from './components/product-photo/product-photo.component';
+import { ProductPhotoComponent } from './components/product-photo/product-photo.component';
+import { ProductPhotoDialogComponent } from './components/product-photo/product-photo-dialog.component';
 import { NgModule } from '@angular/core';
 import { ResponsiveTableDirective } from './directives/responsive-table.directive';
 import { ToolbarTitleComponent } from './components/toolbar-title/toolbar-title.component';
