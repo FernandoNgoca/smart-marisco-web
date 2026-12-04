@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable } from "@angular/core";
-import { PagedStockMovement, StockMovement, StockHistory } from "@app/shared/models/stockMovement";
+import { PagedStockMovement, StockAdjustment, StockMovement, StockHistory } from "@app/shared/models/stockMovement";
 import { map, Observable } from "rxjs";
 import { environment } from "src/environments/environment";
 
@@ -82,8 +82,8 @@ export class StockMovementService {
     return this.http.post<StockMovement>(this.baseURL, stockMovement);
   }
 
-  update(stockMovement: StockMovement): Observable<StockMovement> {
-    return this.http.put<StockMovement>(this.baseURL, stockMovement);
+  adjust(adjustment: StockAdjustment): Observable<StockMovement> {
+    return this.http.post<StockMovement>(`${this.baseURL}/adjustments`, adjustment);
   }
 
   findById(id: number): Observable<StockMovement> {

@@ -35,10 +35,6 @@ export class StockService {
     return this.http.post<Stock>(this.baseURL, stock);
   }
 
-  update(stock: Stock): Observable<Stock> {
-    return this.http.put<Stock>(this.baseURL, stock);
-  }
-
   findById(id: number): Observable<Stock> {
     return this.http.get<Stock>(`${this.baseURL}/${id}`);
   }

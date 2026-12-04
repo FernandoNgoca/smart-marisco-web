@@ -17,6 +17,8 @@ mat-dialog-content { max-height: 72vh; }
 .section-heading { margin: 24px 0 18px; flex-wrap: wrap; }
 .primary-action { background: var(--app-primary); color: white; border-radius: 8px; padding: 4px 18px; }
 .primary-action i { margin-right: 8px; }
+.heading-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.heading-actions .app-button i { margin-right: 8px; }
 .filters { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
 .filters mat-form-field { flex: 1; min-width: 145px; }
 // Etiqueta por cima do contorno, como nos campos outline do Material ao lado.

@@ -29,7 +29,10 @@
     </div>
     <div class="status-message error" *ngIf="stockError" role="alert">{{ stockError }} <button class="app-button" mat-button (click)="refreshStock()">Tentar novamente</button></div>
     <div class="section-heading"><h3>Movimentos de stock</h3>
-      <button mat-flat-button class="app-button primary-action" (click)="abrirDialog()" [disabled]="!stockSelecionado || !!stockError"><i class="fa-solid fa-plus" aria-hidden="true"></i> Registar entrada</button>
+      <div class="heading-actions">
+        <button *ngIf="canAdjust" mat-stroked-button class="app-button" (click)="abrirAjuste()" [disabled]="!stockSelecionado || !!stockError"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Registar ajuste</button>
+        <button mat-flat-button class="app-button primary-action" (click)="abrirDialog()" [disabled]="!stockSelecionado || !!stockError"><i class="fa-solid fa-plus" aria-hidden="true"></i> Registar entrada</button>
+      </div>
     </div>
     <form class="filters" [formGroup]="filters" (ngSubmit)="applyFilters()">
       <mat-form-field appearance="outline"><mat-label>Tipo de movimento</mat-label>

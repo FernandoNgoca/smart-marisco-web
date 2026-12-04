@@ -112,19 +112,6 @@ export class StockListComponent implements OnInit, AfterViewInit {
     });
   }
 
-  editarStock(stock: Stock): void {
-    const dialogRef = this.dialog.open(AddStockComponent, {
-      width: '600px',
-      data: { stock }
-    });
-
-    dialogRef.afterClosed().subscribe((result: Stock | undefined) => {
-      if (result) {
-        this.loadStocks();
-      }
-    });
-  }
-
   desativarStock(stock: Stock): void {
     // Confirmar ação com o usuário
     const confirmDialog = this.dialog.open(ConfirmDialogComponent, {
