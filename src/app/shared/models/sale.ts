@@ -33,6 +33,8 @@ export interface Payment {
 
 export interface Sale extends Auditable {
   version?: number;
+  /** Quem alterou por último: num pedido cancelado ou concluído, quem o fez. */
+  updatedBy?: string | null;
   paymentMethod?: PaymentMethod | null;
   paymentReference?: string | null;
   amountReceived?: number | null;

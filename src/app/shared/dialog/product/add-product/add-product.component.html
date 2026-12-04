@@ -85,6 +85,15 @@
     <div *ngIf="imagePreview" class="image-preview-container"><img [src]="imagePreview" alt="Pré-visualização do produto" /></div>
     <small *ngIf="isViewMode && !imagePreview">Sem imagem.</small>
   </div>
+  <ng-container *ngIf="priceHistory.length">
+    <h3>Histórico de preços</h3>
+    <ul class="price-history">
+      <li *ngFor="let entry of priceHistory">
+        <span>{{ entry.summary.substring(entry.summary.indexOf(': ') + 2) }}</span>
+        <small>{{ entry.user || 'Sistema' }} · {{ entry.date | date:'dd/MM/yyyy HH:mm' }}</small>
+      </li>
+    </ul>
+  </ng-container>
   <p *ngIf="saveError" class="field-error" role="alert">{{ saveError }}</p>
 </mat-dialog-content>
 <mat-dialog-actions class="app-action-row" align="end">

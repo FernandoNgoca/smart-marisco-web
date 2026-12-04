@@ -1,0 +1,50 @@
+<div class="content">
+  <app-toolbar-title title="Atividade" icon="fa-clock-rotate-left"></app-toolbar-title>
+  <p class="intro">Quem fez as ações críticas e quando: pedidos concluídos e cancelados, preços, desativações, permissões e ajustes de stock. Este registo não pode ser alterado.</p>
+
+  <form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+    <label class="field">De<app-date-input formControlName="from" [max]="form.controls.to.value"></app-date-input></label>
+    <label class="field">Até<app-date-input formControlName="to" [min]="form.controls.from.value"></app-date-input></label>
+    <label class="field grow">Utilizador<input formControlName="user" maxlength="20" placeholder="Todos" /></label>
+    <label class="field">Ação
+      <select formControlName="action">
+        <option value="">Todas</option>
+        <option *ngFor="let action of actions" [value]="action.value">{{ action.label }}</option>
+      </select>
+    </label>
+    <div class="buttons">
+      <button mat-flat-button class="app-button btn-add" type="submit" [disabled]="loading || invalidDates"><i class="fa-solid fa-filter"></i> Aplicar</button>
+      <button mat-button class="app-button" type="button" (click)="clear()" [disabled]="loading">Limpar</button>
+    </div>
+  </form>
+  <p class="field-error" *ngIf="invalidDates" role="alert">A data final deve ser igual ou posterior à inicial.</p>
+  <p class="status-message error" *ngIf="error" role="alert">{{ error }} <button mat-button class="app-button" (click)="load()">Tentar novamente</button></p>
+
+  <div class="app-table-panel">
+    <div class="app-table-scroll">
+      <table class="app-data-table mat-table">
+        <thead>
+          <tr class="mat-header-row">
+            <th class="mat-header-cell" scope="col">Data</th>
+            <th class="mat-header-cell" scope="col">Utilizador</th>
+            <th class="mat-header-cell" scope="col">Ação</th>
+            <th class="mat-header-cell" scope="col">Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="mat-row" *ngFor="let entry of entries">
+            <td class="mat-cell nowrap">{{ entry.date | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="mat-cell">{{ entry.user || 'Sistema' }}</td>
+            <td class="mat-cell"><span class="badge" [ngClass]="tone(entry.action)">{{ entry.actionLabel }}</span></td>
+            <td class="mat-cell">{{ entry.summary }}</td>
+          </tr>
+          <tr class="mat-row" *ngIf="!entries.length && !loading">
+            <td class="mat-cell empty" colspan="4"><i class="fa-regular fa-folder-open"></i> Sem atividade para estes filtros.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <mat-paginator class="app-table-paginator" [length]="total" [pageIndex]="pageIndex" [pageSize]="pageSize" [pageSizeOptions]="[20, 50, 100]"
+      (page)="page($event)" [disabled]="loading" showFirstLastButtons aria-label="Paginação da atividade"></mat-paginator>
+  </div>
+</div>

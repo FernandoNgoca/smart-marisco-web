@@ -11,6 +11,7 @@ import { Category } from '@app/shared/models/category';
 import { Product, Unit, DEFAULT_MIN_STOCK } from '@app/shared/models/product';
 import { Species } from '@app/shared/models/species';
 import imageCompression from 'browser-image-compression';
+import { AuditEntry, AuditService } from '@app/services/audit.service';
 
 export interface DialogData { product?: Product; viewOnly?: boolean; }
 
@@ -69,7 +70,7 @@ export class AddProductComponent implements OnInit, OnDestroy {
   constructor(private fb: FormBuilder, private dialogRef: MatDialogRef<AddProductComponent>,
     private productService: ProductService, private speciesService: SpeciesService,
     private snackbar: SnackbarService, private categoryService: CategoryService,
-    private unitService: unitService, @Inject(MAT_DIALOG_DATA) public data: DialogData) {
+    private unitService: unitService, private audit: AuditService, @Inject(MAT_DIALOG_DATA) public data: DialogData) {
     this.form = this.fb.group({
       id: [null], name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
       description: [''], price: [null, [Validators.required, productPriceValidator]],
@@ -81,8 +82,17 @@ export class AddProductComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Alterações de preço deste produto, da mais recente para a mais antiga (só ao ver ou editar). */
+  priceHistory: AuditEntry[] = [];
+
   ngOnInit(): void {
     const product = this.data?.product;
+    if (product?.id) {
+      this.audit.forEntity('PRODUCT', product.id).pipe(takeUntil(this.destroyed)).subscribe({
+        next: entries => { this.priceHistory = entries.filter(entry => entry.action === 'PRODUCT_PRICE'); },
+        error: () => { this.priceHistory = []; }
+      });
+    }
     if (product) {
       this.form.patchValue({ id: product.id, name: product.name, description: product.description,
         price: product.price, salePrice: product.salePrice, minStock: product.minStock ?? null,

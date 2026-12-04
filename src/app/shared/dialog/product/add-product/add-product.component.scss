@@ -1,1 +1,12 @@
 @use '../../form-dialog';
+
+.price-history {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+
+  li { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-left: 3px solid var(--app-primary); border-radius: 6px; background: var(--app-background); font-size: 14px; }
+  small { font-size: 12px; color: var(--app-muted); }
+}

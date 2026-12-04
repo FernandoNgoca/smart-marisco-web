@@ -42,7 +42,8 @@
 
       <ng-container matColumnDef="saleStatus">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Estado</mat-header-cell>
-        <mat-cell *matCellDef="let sale"><span class="status-badge" [ngClass]="sale.saleStatus">{{ statusLabel(sale.saleStatus) }}</span></mat-cell>
+        <mat-cell *matCellDef="let sale"><span class="status-cell"><span class="status-badge" [ngClass]="sale.saleStatus">{{ statusLabel(sale.saleStatus) }}</span>
+          <small class="status-by" *ngIf="sale.saleStatus !== 'ORDERS' && sale.updatedBy">por {{ sale.updatedBy }} · {{ sale.updatedDate | date:'dd/MM/yyyy HH:mm' }}</small></span></mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="totalValue">

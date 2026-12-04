@@ -40,6 +40,11 @@ const routes: Routes = [
         loadChildren: () =>
           import('./pages/dashboard/dashboard.module').then(m => m.DashboardModule)
       },
+      {
+        path: 'activity',
+        data: { roles: ['ROLE_ADMIN', 'ROLE_MANAGER'] },
+        loadChildren: () => import('./pages/activity/activity.module').then(m => m.ActivityModule)
+      },
       { path: 'reports', data: { roles: ['ROLE_MANAGER'] }, loadChildren: () => import('./pages/reports/reports.module').then(m => m.ReportsModule) },
       {
         path: 'support',
