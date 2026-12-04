@@ -25,18 +25,18 @@
       <table class="app-data-table mat-table">
         <thead>
           <tr class="mat-header-row">
-            <th class="mat-header-cell" scope="col">Data</th>
-            <th class="mat-header-cell" scope="col">Utilizador</th>
-            <th class="mat-header-cell" scope="col">Ação</th>
-            <th class="mat-header-cell" scope="col">Descrição</th>
+            <th class="mat-header-cell mat-column-when" scope="col">Data</th>
+            <th class="mat-header-cell mat-column-user" scope="col">Utilizador</th>
+            <th class="mat-header-cell mat-column-action" scope="col">Ação</th>
+            <th class="mat-header-cell mat-column-summary" scope="col">Descrição</th>
           </tr>
         </thead>
         <tbody>
           <tr class="mat-row" *ngFor="let entry of entries">
-            <td class="mat-cell nowrap">{{ entry.date | date:'dd/MM/yyyy HH:mm' }}</td>
-            <td class="mat-cell">{{ entry.user || 'Sistema' }}</td>
-            <td class="mat-cell"><span class="badge" [ngClass]="tone(entry.action)">{{ entry.actionLabel }}</span></td>
-            <td class="mat-cell">{{ entry.summary }}</td>
+            <td class="mat-cell mat-column-when nowrap">{{ entry.date | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="mat-cell mat-column-user">{{ entry.user || 'Sistema' }}</td>
+            <td class="mat-cell mat-column-action"><span class="badge" [ngClass]="tone(entry.action)">{{ entry.actionLabel }}</span></td>
+            <td class="mat-cell mat-column-summary">{{ entry.summary }}</td>
           </tr>
           <tr class="mat-row" *ngIf="!entries.length && !loading">
             <td class="mat-cell empty" colspan="4"><i class="fa-regular fa-folder-open"></i> Sem atividade para estes filtros.</td>

@@ -90,7 +90,8 @@
 
     .mat-header-row, thead { display: none; }
     tbody, tr.mat-row { display: block; }
-    .mat-row { display: block; min-height: 0; padding: 10px 0; border-bottom: 1px solid var(--app-border); }
+    // height: auto anula os 52 px fixos que o Material dá a tr.mat-row; sem isto os cartões sobrepõem-se.
+    .mat-row { display: block; height: auto; min-height: 0; padding: 10px 0; border-bottom: 1px solid var(--app-border); }
     .mat-row:last-child { border-bottom: 0; }
     .mat-row:hover { background: transparent; }
     .mat-cell, .mat-cell[class*="mat-column-"] {
