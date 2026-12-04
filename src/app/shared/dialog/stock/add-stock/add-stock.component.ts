@@ -166,7 +166,7 @@ export class AddStockComponent implements OnInit, OnDestroy {
           this.isLoading = false;
           this.unlockForm();
           this.dialogRef.close(stock);
-          this.snackbar.success(`Estoque ${this.isEditMode ? 'atualizado' : 'criado'} com sucesso!`);
+          this.snackbar.success(`Stock ${this.isEditMode ? 'atualizado' : 'criado'} com sucesso!`);
         },
         error: (error) => {
           this.isLoading = false;

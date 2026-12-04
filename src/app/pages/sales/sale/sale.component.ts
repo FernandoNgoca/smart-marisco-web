@@ -201,7 +201,7 @@ export class SaleComponent implements OnInit, OnDestroy {
         product.stockQuantity = stock.quantity;
         if (stock.quantity < wanted) {
           this.snackbar.error(
-            `Estoque insuficiente. Disponível: ${stock.quantity} ${product.unit?.symbol ?? 'unidade(s)'}.`
+            `Stock insuficiente. Disponível: ${stock.quantity} ${product.unit?.symbol ?? 'unidade(s)'}.`
           );
           return;
         } else {
@@ -210,7 +210,7 @@ export class SaleComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.snackbar.error(
-          'Não foi possível verificar o estoque do produto. Tente novamente.', err
+          'Não foi possível verificar o stock do produto. Tente novamente.', err
         );
       }
     });
@@ -239,7 +239,7 @@ export class SaleComponent implements OnInit, OnDestroy {
     if (quantityValidator(new FormControl(input.value))) {
       this.snackbar.error(QUANTITY_MESSAGE);
     } else if (available != null && quantity > available) {
-      this.snackbar.error(`Estoque insuficiente. Disponível: ${available} ${item.product.unit?.symbol ?? 'unidade(s)'}.`);
+      this.snackbar.error(`Stock insuficiente. Disponível: ${available} ${item.product.unit?.symbol ?? 'unidade(s)'}.`);
     } else {
       item.quantity = quantity;
       this.calculateTotal();

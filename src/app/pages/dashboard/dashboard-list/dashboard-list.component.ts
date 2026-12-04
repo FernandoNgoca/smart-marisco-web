@@ -74,6 +74,7 @@ export class DashboardListComponent implements OnInit, OnDestroy {
       error:()=>{this.isLoading=false;this.loadError=true;}
     });
   }
+  plural(count: number, one: string, many: string): string { return count === 1 ? one : many; }
   hasDashboardPermission(): boolean { return !this.auth.hasAnyRole(['ROLE_ADMIN']) && this.auth.hasAnyRole(['ROLE_MANAGER']); }
   formatYAxisTicks(value:number):string {return Math.floor(value).toString();}
   formatRevenue(value:number):string {return new Intl.NumberFormat('pt-PT',{maximumFractionDigits:2}).format(value)+' MZN';}

@@ -35,8 +35,8 @@
       <mat-form-field appearance="outline"><mat-label>Tipo de movimento</mat-label>
         <mat-select formControlName="type"><mat-option value="">Todos</mat-option><mat-option value="ENTRY">Entradas</mat-option><mat-option value="EXIT">Saídas</mat-option></mat-select>
       </mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Desde</mat-label><input matInput type="date" formControlName="from" [max]="filters.controls.to.value || ''"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Até</mat-label><input matInput type="date" formControlName="to" [min]="filters.controls.from.value || ''"></mat-form-field>
+      <label class="date-filter"><span>Desde</span><app-date-input formControlName="from" [max]="filters.controls.to.value"></app-date-input></label>
+      <label class="date-filter"><span>Até</span><app-date-input formControlName="to" [min]="filters.controls.from.value"></app-date-input></label>
       <button class="app-button" mat-stroked-button type="submit" [disabled]="loading || invalidDates">Filtrar</button>
       <button class="app-button" mat-button type="button" (click)="clearFilters()" [disabled]="loading">Limpar</button>
     </form>

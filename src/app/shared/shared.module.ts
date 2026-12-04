@@ -30,7 +30,6 @@ import { AddProductComponent } from './dialog/product/add-product/add-product.co
 import { AddUnitComponent } from './dialog/settings/add-unit/add-unit.component';
 import { StockStatusPipe } from './pipes/stock-status.pipe';
 import { AddStockComponent } from './dialog/stock/add-stock/add-stock.component';
-import { StockDialogComponent } from './dialog/stock/stock-dialog/stock-dialog.component';
 import { AddStockMovementComponent } from './dialog/stock/add-stock-movement/add-stock-movement.component';
 import { MatTableModule } from '@angular/material/table';
 import { MovementTypePipe } from './pipes/movement-type.pipe';
@@ -74,7 +73,6 @@ import { MtzCurrencyPipe } from './components/mask/mtz-currency.pipe';
     AddProductComponent,
     AddUnitComponent,
     AddStockComponent,
-    StockDialogComponent,
     AddStockMovementComponent,
     MovementTypePipe,
     ViewOrderComponent,

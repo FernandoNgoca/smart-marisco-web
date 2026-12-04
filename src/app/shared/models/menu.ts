@@ -28,7 +28,7 @@ export const menuItems: MenuItem[] = [
   {
     link: '/stock',
     icon: 'fa-warehouse',
-    label: 'Estoque',
+    label: 'Stock',
     roles: ['ROLE_MANAGER', 'ROLE_USER']
   },
   {

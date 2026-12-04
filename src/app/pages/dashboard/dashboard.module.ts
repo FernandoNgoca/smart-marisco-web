@@ -7,6 +7,7 @@ import { SharedModule } from '@app/shared/shared.module';
 import { DashboardMaterialModule } from '@app/shared/materials/dashboard-mat.module';
 import { DashboardListComponent } from './dashboard-list/dashboard-list.component';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
+import { DateInputComponent } from '@app/shared/components/date-input/date-input.component';
 
 
 @NgModule({
@@ -19,6 +20,7 @@ import { NgxChartsModule } from '@swimlane/ngx-charts';
     DashboardRoutingModule,
     DashboardMaterialModule,
     SharedModule,
+    DateInputComponent,
     NgxChartsModule
     
   ]

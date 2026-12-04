@@ -1,7 +1,7 @@
 import { ActivatedRoute } from '@angular/router';
 import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
+import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { SnackbarService } from '@app/services/snackbar.service';
 import { StockService } from '@app/services/stock.service';
@@ -10,17 +10,7 @@ import { AddStockComponent } from '@app/shared/dialog/stock/add-stock/add-stock.
 import { StockDialogComponent } from '@app/shared/dialog/stock/stock-dialog/stock-dialog.component';
 import { Stock } from '@app/shared/models/stock';
 
-function stockPaginator(): MatPaginatorIntl {
-  const labels = new MatPaginatorIntl();
-  labels.itemsPerPageLabel = 'Linhas por página:';
-  labels.nextPageLabel = 'Página seguinte'; labels.previousPageLabel = 'Página anterior';
-  labels.firstPageLabel = 'Primeira página'; labels.lastPageLabel = 'Última página';
-  labels.getRangeLabel = (page, size, total) => total === 0 || size === 0 ? `0 de ${total}` : `${page * size + 1}–${Math.min((page + 1) * size, total)} de ${total}`;
-  return labels;
-}
-
 @Component({
-  providers: [{ provide: MatPaginatorIntl, useFactory: stockPaginator }],
   selector: 'app-stock-list',
   templateUrl: './stock-list.component.html',
   styleUrls: ['./stock-list.component.scss']
@@ -141,7 +131,7 @@ export class StockListComponent implements OnInit, AfterViewInit {
       width: '400px',
       data: {
         title: 'Desativar Produto',
-        message: `Tem certeza que deseja desativar o Estoque "${stock.product?.name} "?`,
+        message: `Tem certeza que deseja desativar o stock de "${stock.product?.name}"?`,
         confirmText: 'Desativar',
         cancelText: 'Cancelar',
         color: 'warn',

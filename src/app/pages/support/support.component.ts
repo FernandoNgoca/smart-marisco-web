@@ -29,7 +29,7 @@ export class SupportComponent {
       steps:['Em Vendas › Nova venda, clique no produto, escreva a quantidade e carregue em Enter.', 'Repita para outros produtos; o mesmo produto soma à linha existente. Pode corrigir a quantidade diretamente no carrinho.', 'Escolha o cliente se quiser (sem cliente fica “Consumidor final”) e clique em Finalizar venda. O recibo abre a seguir.']},
     {title:'Concluir um pedido', icon:'fa-clipboard-list', route:'/sales/orderHistory', linkLabel:'Abrir Pedidos', audience:'business',
       steps:['Em Vendas › Pedidos, filtre por “Pendentes” e localize o pedido pelo cliente ou pelo número.', 'Use o olho para ver os produtos e o lápis para os corrigir.', 'Clique no visto para concluir. O pedido não reserva stock: a disponibilidade é verificada e o stock descontado só nesse momento.']},
-    {title:'Consultar e movimentar stock', icon:'fa-warehouse', route:'/stock', linkLabel:'Abrir Estoque', audience:'business',
+    {title:'Consultar e movimentar stock', icon:'fa-warehouse', route:'/stock', linkLabel:'Abrir Stock', audience:'business',
       steps:['Localize o produto na lista de stock e abra as movimentações.', 'Confira o saldo, as entradas e as saídas.', 'Para registar uma movimentação, escolha o tipo e a quantidade e confira os dados antes de guardar.']},
     {title:'Consultar um recibo', icon:'fa-receipt', route:'/sales/salesHistory', linkLabel:'Abrir Histórico', audience:'business',
       steps:['Em Vendas › Histórico, pesquise pelo cliente ou pelo número da venda (ex.: #12).', 'Clique no ícone de recibo de uma venda concluída.', 'No recibo, escolha imprimir e selecione a impressora ou guardar como PDF.']},

@@ -27,8 +27,8 @@
 
   <form [formGroup]="form" (ngSubmit)="apply()" class="filters">
     <ng-container *ngIf="form.controls.type.value !== 'stock'">
-      <label class="field">De<input type="date" formControlName="from" [max]="form.controls.to.value || ''" /></label>
-      <label class="field">Até<input type="date" formControlName="to" [min]="form.controls.from.value || ''" /></label>
+      <label class="field">De<app-date-input formControlName="from" [max]="form.controls.to.value"></app-date-input></label>
+      <label class="field">Até<app-date-input formControlName="to" [min]="form.controls.from.value"></app-date-input></label>
       <div class="presets">
         <button type="button" (click)="setPeriod('month')">Este mês</button>
         <button type="button" (click)="setPeriod('lastMonth')">Mês passado</button>

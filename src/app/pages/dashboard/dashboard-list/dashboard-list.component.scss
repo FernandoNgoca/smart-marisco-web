@@ -63,6 +63,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--app-focus); out
 .period-filter { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:16px; }
 @media(max-width:600px) { .period-switch { width:100%; } .period-switch button { flex:1; } .quick-actions { width:100%; } .quick-actions a { flex:1 1 auto; justify-content:center; } }
 .period-filter label { display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--app-muted); }
+.period-filter app-date-input { --date-input-height: 44px; }
 .period-filter input, .period-filter select { min-height:44px; box-sizing:border-box; padding:8px 12px; border:1px solid var(--app-border); border-radius:8px; background:var(--app-surface); color:var(--app-text); font:inherit; }
 .period-caption, .comparison-note { font-size:13px; color:var(--app-muted); margin:12px 0; }
 .restock-list { min-width:0; padding:16px; border:1px solid var(--app-border); border-radius:8px; }
