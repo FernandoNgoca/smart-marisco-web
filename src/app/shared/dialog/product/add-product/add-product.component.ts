@@ -8,7 +8,7 @@ import { SnackbarService } from '@app/services/snackbar.service';
 import { SpeciesService } from '@app/services/species.service';
 import { unitService } from '@app/services/unit.service';
 import { Category } from '@app/shared/models/category';
-import { Product, Unit } from '@app/shared/models/product';
+import { Product, Unit, DEFAULT_MIN_STOCK } from '@app/shared/models/product';
 import { Species } from '@app/shared/models/species';
 import imageCompression from 'browser-image-compression';
 
@@ -54,6 +54,11 @@ export class AddProductComponent implements OnInit, OnDestroy {
     const unit = this.units.find(item => item.id === this.form.get('unitId')?.value) ?? this.data?.product?.unit;
     return unit?.symbol ? `MZN/${unit.symbol}` : 'MZN';
   }
+  readonly defaultMinStock = DEFAULT_MIN_STOCK;
+  get unitSymbol(): string {
+    const unit = this.units.find(item => item.id === this.form.get('unitId')?.value) ?? this.data?.product?.unit;
+    return unit?.symbol ?? '';
+  }
   get busy(): boolean { return this.isLoading || this.processingImage; }
   get canSave(): boolean {
     return !this.isViewMode && !this.busy && !this.form.invalid && !this.loadingCategorys && !this.loadingUnit
@@ -70,7 +75,9 @@ export class AddProductComponent implements OnInit, OnDestroy {
       description: [''], price: [null, [Validators.required, productPriceValidator]],
       salePrice: [null, [Validators.required, productPriceValidator]],
       categoryId: [null, Validators.required], speciesId: [{ value: null, disabled: true }, Validators.required],
-      unitId: [null, Validators.required]
+      unitId: [null, Validators.required],
+      // Opcional; vazio usa o valor por omissão. Zero desliga o aviso de stock baixo (só avisa quando esgota).
+      minStock: [null, [Validators.min(0), Validators.max(9999999.999), Validators.pattern(/^\d+(\.\d{1,3})?$/)]]
     });
   }
 
@@ -78,7 +85,7 @@ export class AddProductComponent implements OnInit, OnDestroy {
     const product = this.data?.product;
     if (product) {
       this.form.patchValue({ id: product.id, name: product.name, description: product.description,
-        price: product.price, salePrice: product.salePrice,
+        price: product.price, salePrice: product.salePrice, minStock: product.minStock ?? null,
         categoryId: product.species?.categoryId ?? product.species?.category?.id,
         speciesId: product.speciesId ?? product.species?.id, unitId: product.unitId ?? product.unit?.id
       }, { emitEvent: false });
@@ -145,6 +152,7 @@ export class AddProductComponent implements OnInit, OnDestroy {
     const value = this.form.getRawValue();
     const payload = { id: value.id, name: value.name.trim(), description: (value.description ?? '').trim(),
       price: value.price, salePrice: value.salePrice, speciesId: value.speciesId, unitId: value.unitId,
+      minStock: value.minStock === null || value.minStock === '' ? null : Number(value.minStock),
       image: this.imageBase64 ?? '' };
     this.saveError = '';
     this.isLoading = true;

@@ -58,6 +58,13 @@
       <mat-error *ngIf="form.get('salePrice')?.hasError('price')">Use um valor entre 0,01 e 99 999 999,99, com até 2 casas decimais.</mat-error>
     </mat-form-field>
   </div>
+  <h3>Alerta de stock</h3>
+  <mat-form-field appearance="outline">
+    <mat-label>Stock mínimo de alerta ({{ unitSymbol || 'unidade' }})</mat-label>
+    <input matInput type="number" inputmode="decimal" min="0" step="0.001" formControlName="minStock" [placeholder]="'Por omissão: ' + defaultMinStock" />
+    <mat-hint>Com esta quantidade ou menos, o produto aparece em "Produtos a repor". Vazio usa {{ defaultMinStock }}.</mat-hint>
+    <mat-error>Use uma quantidade entre 0 e 9 999 999,999, com até 3 casas decimais.</mat-error>
+  </mat-form-field>
   <h3>Informações adicionais</h3>
   <mat-form-field appearance="outline">
     <mat-label>Descrição (opcional)</mat-label>

@@ -9,6 +9,7 @@ import { ConfirmDialogComponent } from '@app/shared/dialog/confirm-dialog.compon
 import { AddStockComponent } from '@app/shared/dialog/stock/add-stock/add-stock.component';
 import { StockDialogComponent } from '@app/shared/dialog/stock/stock-dialog/stock-dialog.component';
 import { Stock } from '@app/shared/models/stock';
+import { minStockOf } from '@app/shared/models/product';
 
 @Component({
   selector: 'app-stock-list',
@@ -30,6 +31,7 @@ export class StockListComponent implements OnInit, AfterViewInit {
   totalElements = 0;
   pageSize = 5;
   pageIndex = 0;
+  minStock(stock: Stock): number { return minStockOf(stock.product); }
   formatQuantity(value: number): string { return new Intl.NumberFormat('pt-PT', {maximumFractionDigits: 3}).format(value); }
   filterValue = '';
 

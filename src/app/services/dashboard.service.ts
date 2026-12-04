@@ -42,7 +42,7 @@ export interface DashboardOverview {
   totals: { sales: number; revenue: number }; previous: { sales: number; revenue: number }; averageSale: number;
   pending: { count: number; value: number; oldestDays: number | null };
   restockCount: number;
-  restock: { id: number; name: string; unit: string; quantity: number }[];
+  restock: { id: number; name: string; unit: string; quantity: number; minStock: number }[];
   dailySales: { name: string; value: number; revenue: number }[];
   topProducts: { image?: string | null; name: string; unit: string; quantity: number }[];
   margin: Margin;
