@@ -1,7 +1,9 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Subject, takeUntil } from 'rxjs';
 import { MtzCurrencyPipe } from '@app/shared/components/mask/mtz-currency.pipe';
-import { PAYMENT_METHODS, Payment, PaymentMethod } from '@app/shared/models/sale';
+import { Payment } from '@app/shared/models/sale';
+import { PaymentMethodOption, PaymentMethodService, paymentIcon } from '@app/services/payment-method.service';
 
 /** Estado do painel: o pagamento a enviar, ou null enquanto faltar escolher a forma ou o valor entregue. */
 export type PaymentState = Payment | null;
@@ -20,17 +22,35 @@ const NOTES = [50, 100, 500, 1000];
   templateUrl: './payment-panel.component.html',
   styleUrls: ['./payment-panel.component.scss']
 })
-export class PaymentPanelComponent implements OnChanges {
+export class PaymentPanelComponent implements OnInit, OnChanges, OnDestroy {
   @Input() total = 0;
   @Input() disabled = false;
   @Output() paymentChange = new EventEmitter<PaymentState>();
 
-  readonly methods = PAYMENT_METHODS;
-  method: PaymentMethod | null = null;
+  /** Formas ativas, pela ordem definida pelo Gerente em Configurações. */
+  methods: PaymentMethodOption[] = [];
+  loadError = false;
+  method: PaymentMethodOption | null = null;
   received = '';
   reference = '';
+  readonly icon = paymentIcon;
+  private destroyed = new Subject<void>();
 
-  get isCash(): boolean { return this.method === PaymentMethod.CASH; }
+  constructor(private paymentMethods: PaymentMethodService) {}
+
+  ngOnInit(): void {
+    this.paymentMethods.list(true).pipe(takeUntil(this.destroyed)).subscribe({
+      next: methods => { this.methods = methods; this.loadError = false; },
+      error: () => { this.loadError = true; }
+    });
+  }
+
+  ngOnDestroy(): void { this.destroyed.next(); this.destroyed.complete(); }
+
+  /** Formas com troco são pagas em dinheiro: pedem o valor entregue. */
+  get isCash(): boolean { return !!this.method?.requiresChange; }
+  get asksReference(): boolean { return !!this.method && this.method.referenceMode !== 'NONE'; }
+  get referenceRequired(): boolean { return this.method?.referenceMode === 'REQUIRED'; }
 
   /** Valor entregue em MT, ou null se o campo estiver vazio ou inválido. */
   get receivedValue(): number | null {
@@ -58,10 +78,10 @@ export class PaymentPanelComponent implements OnChanges {
 
   ngOnChanges(): void { this.emit(); }
 
-  choose(method: PaymentMethod): void {
+  choose(method: PaymentMethodOption): void {
     if (this.disabled) return;
     this.method = method;
-    if (method !== PaymentMethod.CASH) this.received = '';
+    if (!method.requiresChange) this.received = '';
     this.emit();
   }
 
@@ -87,10 +107,11 @@ export class PaymentPanelComponent implements OnChanges {
     if (!this.method) { this.paymentChange.emit(null); return; }
     if (this.isCash) {
       const value = this.receivedValue;
-      this.paymentChange.emit(value !== null && value >= this.total ? { paymentMethod: this.method, amountReceived: value } : null);
+      this.paymentChange.emit(value !== null && value >= this.total ? { paymentMethod: this.method.code, amountReceived: value } : null);
       return;
     }
-    const reference = this.reference.trim();
-    this.paymentChange.emit({ paymentMethod: this.method, ...(reference ? { paymentReference: reference } : {}) });
+    const reference = this.asksReference ? this.reference.trim() : '';
+    if (this.referenceRequired && !reference) { this.paymentChange.emit(null); return; }
+    this.paymentChange.emit({ paymentMethod: this.method.code, ...(reference ? { paymentReference: reference } : {}) });
   }
 }

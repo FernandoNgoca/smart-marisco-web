@@ -44,7 +44,7 @@
     <label class="field" *ngIf="bySales">Pagamento
       <select formControlName="filter">
         <option value="">Todos</option>
-        <option *ngFor="let method of paymentMethods" [value]="method.value">{{ method.label }}</option>
+        <option *ngFor="let method of paymentMethods" [value]="method.code">{{ method.name }}{{ method.active ? '' : ' (desativada)' }}</option>
         <option value="NONE">Não registado</option>
       </select>
     </label>

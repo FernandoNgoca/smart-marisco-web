@@ -1,11 +1,12 @@
 <fieldset class="payment" [disabled]="disabled">
   <legend>Forma de pagamento</legend>
   <div class="methods" role="radiogroup" aria-label="Forma de pagamento">
-    <button type="button" *ngFor="let option of methods" role="radio" [attr.aria-checked]="method === option.value"
-      [class.selected]="method === option.value" (click)="choose(option.value)">
-      <i class="fa-solid" [ngClass]="option.icon" aria-hidden="true"></i>{{ option.label }}
+    <button type="button" *ngFor="let option of methods" role="radio" [attr.aria-checked]="method?.code === option.code"
+      [class.selected]="method?.code === option.code" (click)="choose(option)">
+      <i class="fa-solid" [ngClass]="icon(option)" aria-hidden="true"></i>{{ option.name }}
     </button>
   </div>
+  <p class="load-error" *ngIf="loadError" role="alert">Não foi possível carregar as formas de pagamento. Atualize a página.</p>
 
   <ng-container *ngIf="isCash">
     <label class="field">
@@ -24,8 +25,8 @@
     </p>
   </ng-container>
 
-  <label class="field" *ngIf="method && !isCash">
-    <span>Referência (opcional)</span>
+  <label class="field" *ngIf="asksReference && !isCash">
+    <span>Referência {{ referenceRequired ? '(obrigatória)' : '(opcional)' }}</span>
     <input type="text" maxlength="60" autocomplete="off" placeholder="Ex: código da transação"
       [value]="reference" (input)="setReference($any($event.target).value)" />
   </label>

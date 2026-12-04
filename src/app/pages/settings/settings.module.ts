@@ -7,6 +7,8 @@ import { SpeciesComponent } from './species/species.component';
 import { SharedModule } from '@app/shared/shared.module';
 import { SettingsMaterialModule } from '@app/shared/materials/settings-mat.module';
 import { UnitComponent } from './unit/unit.component';
+import { PaymentMethodComponent } from './payment-method/payment-method.component';
+import { ReactiveFormsModule } from '@angular/forms';
 import { PT_PAGINATOR_PROVIDER } from '@app/shared/i18n/pt-paginator-intl';
 
 @NgModule({
@@ -15,13 +17,15 @@ import { PT_PAGINATOR_PROVIDER } from '@app/shared/i18n/pt-paginator-intl';
     SettingsComponent,
     CategoryComponent,
     SpeciesComponent,
-    UnitComponent
+    UnitComponent,
+    PaymentMethodComponent
   ],
   imports: [
     CommonModule,
     SettingsMaterialModule,
     SettingsRoutingModule,
     SharedModule,
+    ReactiveFormsModule,
   ]
 })
 export class SettingsModule { }

@@ -5,7 +5,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { PageEvent } from '@angular/material/paginator';
 import { environment } from 'src/environments/environment';
-import { PAYMENT_METHODS } from '@app/shared/models/sale';
+import { PaymentMethodOption, PaymentMethodService } from '@app/services/payment-method.service';
 interface Column { label: string; kind: string; }
 interface Report { title: string; period: string; generatedAt: string; columns: Column[]; rows: (string | number)[][];
   totalElements: number; metrics: { label: string; value: number; kind: string }[]; }
@@ -33,8 +33,9 @@ export class ReportsComponent implements OnInit, OnDestroy {
   private destroyed = new Subject<void>();
   private cancel = new Subject<void>();
   private printWindow: Window | null = null;
-  constructor(private http: HttpClient, private route: ActivatedRoute) {}
+  constructor(private http: HttpClient, private route: ActivatedRoute, private paymentMethodService: PaymentMethodService) {}
   ngOnInit(): void {
+    this.paymentMethodService.list().pipe(takeUntil(this.destroyed)).subscribe({ next: methods => this.paymentMethods = methods, error: () => this.paymentMethods = [] });
     const params = this.route.snapshot.queryParamMap;
     const from = params.get('from'), to = params.get('to');
     if (from && to && /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to)) this.form.patchValue({from,to});
@@ -42,7 +43,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void { if (this.exporting) this.printWindow?.close(); this.destroyed.next(); this.destroyed.complete(); this.cancel.next(); this.cancel.complete(); }
   get invalidDates(): boolean { const {type,from,to}=this.form.getRawValue(); return type !== 'stock' && (!from || !to || from > to); }
-  readonly paymentMethods = PAYMENT_METHODS;
+  /** Todas as formas, incluindo desativadas, para filtrar vendas antigas. */
+  paymentMethods: PaymentMethodOption[] = [];
   get bySales(): boolean { return ['sales', 'cash'].includes(this.form.controls.type.value ?? ''); }
   selectType(type: string): void {
     if (this.exporting || this.form.controls.type.value === type) return;
