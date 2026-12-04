@@ -13,6 +13,7 @@ import { Client } from '@app/shared/models/client';
 import { Product } from '@app/shared/models/product';
 import { Sale, SaleItem, SaleRequest, SaleStatus } from '@app/shared/models/sale';
 import { PaymentPanelComponent, PaymentState } from '@app/shared/components/payment-panel/payment-panel.component';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   selector: 'app-sale',
@@ -56,7 +57,8 @@ export class SaleComponent implements OnInit, OnDestroy {
     private saleService: SaleService,
     private stockService: StockService,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private auth: AuthService
   ) {
     this.form = this.fb.group({
       productId: [null,],
@@ -143,6 +145,49 @@ export class SaleComponent implements OnInit, OnDestroy {
     const first = client?.firstName || '';
     const last = client?.lastName || '';
     return `${first} ${last}`.trim();
+  }
+
+  /** Desconto do Gerente no carrinho; a API volta a calcular e a validar (limite de 20%, motivo obrigatório). */
+  readonly maxDiscountPercent = 20;
+  discountOpen = false;
+  discountType: 'PERCENT' | 'AMOUNT' = 'PERCENT';
+  discountInput = '';
+  discountReason = '';
+
+  get canDiscount(): boolean { return this.auth.hasAnyRole(['ROLE_MANAGER']) && !this.auth.hasAnyRole(['ROLE_ADMIN']); }
+
+  private round(value: number): number { return Math.round((value + Number.EPSILON) * 100) / 100; }
+
+  /** Valor do desconto em MT, ou null se o campo estiver vazio ou inválido. */
+  get discountAmount(): number | null {
+    const text = this.discountInput.replace(/\s/g, '').replace(',', '.');
+    if (!this.discountOpen || !/^\d+(\.\d{1,2})?$/.test(text) || Number(text) <= 0) return null;
+    return this.discountType === 'PERCENT' ? this.round(this.valueSale * Number(text) / 100) : this.round(Number(text));
+  }
+
+  get maxDiscount(): number { return this.round(this.valueSale * this.maxDiscountPercent / 100); }
+
+  /** Mensagem do que falta para o desconto ser válido; vazio quando está pronto. */
+  get discountProblem(): string {
+    if (!this.discountOpen) return '';
+    const amount = this.discountAmount;
+    if (amount === null) return 'Indique um desconto maior que zero, com até 2 casas decimais.';
+    if (amount > this.maxDiscount) return `O desconto não pode passar de ${this.maxDiscountPercent}% do valor.`;
+    if (this.discountReason.trim().length < 3) return 'Indique o motivo do desconto.';
+    return '';
+  }
+
+  /** Total a pagar: o subtotal menos o desconto, quando o desconto é válido. */
+  get totalToPay(): number {
+    const amount = this.discountAmount;
+    return amount !== null && !this.discountProblem ? this.round(this.valueSale - amount) : this.valueSale;
+  }
+
+  clearDiscount(): void {
+    this.discountOpen = false;
+    this.discountInput = '';
+    this.discountReason = '';
+    this.discountType = 'PERCENT';
   }
 
   calculateTotal() {
@@ -260,6 +305,10 @@ export class SaleComponent implements OnInit, OnDestroy {
       );
       return;
     }
+    if (this.discountProblem) {
+      this.snackbar.error(this.discountProblem);
+      return;
+    }
     if (!this.payment) {
       this.snackbar.error('Escolha a forma de pagamento e, em numerário, o valor entregue.');
       return;
@@ -270,7 +319,12 @@ export class SaleComponent implements OnInit, OnDestroy {
         clientId: this.selectedClient?.id,
         totalValue: this.sale.totalValue,
         saleStatus: SaleStatus.COMPLETED,
-        ...this.payment
+        ...this.payment,
+        ...(this.discountOpen ? {
+          discountType: this.discountType,
+          discountValue: Number(this.discountInput.replace(/\s/g, '').replace(',', '.')),
+          discountReason: this.discountReason.trim()
+        } : {})
       },
       items: this.saleItems
     };
@@ -296,6 +350,7 @@ export class SaleComponent implements OnInit, OnDestroy {
         this.form.get('clientId')?.enable();
         this.valueSale = 0;
         this.paymentPanel?.reset();
+        this.clearDiscount();
         this.loadingProducts();
         if (saved?.id) void this.router.navigate(['/sales/receipt', saved.id]);
       },

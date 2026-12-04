@@ -5,7 +5,8 @@ import { Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { CompanyService, companyLogo } from '@app/services/company.service';
 interface Receipt {id:number;date:string;client:string;operator:string;total:number;roundingAdjustment:number;items:{product:string;unit:string;quantity:number;unitPrice:number|null;subtotal:number|null}[];
-  payment:{method:string|null;label:string;reference:string|null;amountReceived:number|null;change:number|null};}
+  payment:{method:string|null;label:string;reference:string|null;amountReceived:number|null;change:number|null};
+  discount:{subtotal:number;amount:number;reason:string}|null;}
 @Component({selector:'app-receipt',templateUrl:'./receipt.component.html',styleUrls:['./receipt.component.scss']})
 export class ReceiptComponent implements OnInit,OnDestroy {
   receipt:Receipt|null=null;loading=false;error='';printError='';

@@ -18,6 +18,12 @@ export interface Payment {
 
 export interface Sale extends Auditable {
   version?: number;
+  /** Desconto do Gerente: pedido (tipo, valor, motivo) e o que a API guardou (subtotal e valor). */
+  discountType?: 'PERCENT' | 'AMOUNT';
+  discountValue?: number;
+  discountReason?: string | null;
+  discountAmount?: number | null;
+  subtotalValue?: number | null;
   /** Quem alterou por último: num pedido cancelado ou concluído, quem o fez. */
   updatedBy?: string | null;
   paymentMethod?: string | null;

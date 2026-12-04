@@ -48,6 +48,10 @@
   </div>
   <p *ngIf="missingPrices" class="note">Esta venda antiga não tem todos os preços por artigo guardados. O total apresentado é o registado na venda.</p>
   <p *ngIf="sale.roundingAdjustment" class="note">Acerto de arredondamento: {{sale.roundingAdjustment | mtzCurrency}}</p>
+  <dl class="payment discount" *ngIf="sale.discount">
+    <dt>Subtotal</dt><dd>{{sale.discount.subtotal | mtzCurrency}}</dd>
+    <dt>Desconto ({{sale.discount.reason}})</dt><dd>− {{sale.discount.amount | mtzCurrency}}</dd>
+  </dl>
   <div class="total"><span>Total</span><strong>{{sale.total | mtzCurrency}}</strong></div>
   <dl class="payment" *ngIf="sale.payment">
     <dt>Pagamento</dt><dd>{{sale.payment.label}}</dd>
