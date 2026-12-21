@@ -1,6 +1,9 @@
+import { ActivatedRoute, Router } from '@angular/router';
+import { QUANTITY_MESSAGE, quantityValidator } from '@app/shared/validators/quantity.validator';
+import { Subject, of, timer, switchMap, catchError, finalize, takeUntil, map, distinctUntilChanged, startWith } from 'rxjs';
 import { Client } from './../../../shared/models/client';
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { MatTableDataSource } from '@angular/material/table';
 import { ClientService } from '@app/services/client.service';
 import { ProductService } from '@app/services/product.service';
@@ -13,20 +16,13 @@ import { Sale, SaleItem, SaleRequest, SaleStatus } from '@app/shared/models/sale
 @Component({
   selector: 'app-sales-order',
   templateUrl: './sales-order.component.html',
-  styleUrls: ['./sales-order.component.scss']
+  styleUrls: ['../sale/sale.component.scss', './sales-order.component.scss']
 })
-export class SalesOrderComponent implements OnInit {
+export class SalesOrderComponent implements OnInit, OnDestroy {
 
-  displayedColumns: string[] = [
-    'image',
-    'productName',
-    'unitaryValue',
-    'quantity',
-    'unit',
-    'totalValue',
-    'action'
-  ];
+  @ViewChild('quantityInput') quantityInput?: ElementRef<HTMLInputElement>;
 
+  search = new FormControl('', { nonNullable: true });
   dataSource = new MatTableDataSource<SaleItem>();
   saleItems: SaleItem[] = [];
   valueSale: number = 0;
@@ -38,7 +34,20 @@ export class SalesOrderComponent implements OnInit {
   sale: Sale = {} as Sale;
   saleRequest = {} as SaleRequest;
   form: FormGroup;
-  totalOrdersForToday: number = 0;
+  isSaving = false;
+  orderId: number | null = null;
+  loadingOrder = false;
+  orderLoadError = false;
+  legacyPrices = false;
+  agreedPrices = new Map<number, number>();
+  isAdding = false;
+  clientsLoading = false;
+  clientsError = false;
+  private destroy$ = new Subject<void>();
+  private operationKey: string | null = null;
+  private operationPayload = '';
+
+  ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }
 
   constructor(
     private fb: FormBuilder,
@@ -46,11 +55,13 @@ export class SalesOrderComponent implements OnInit {
     private clientService: ClientService,
     private snackbar: SnackbarService,
     private saleService: SaleService,
-    private stockService: StockService
+    private stockService: StockService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     this.form = this.fb.group({
       productId: [null,],
-      quantity: [null,],
+      quantity: [null, quantityValidator],
       clientId: [null,]
     });
   }
@@ -59,15 +70,8 @@ export class SalesOrderComponent implements OnInit {
     this.loadingProducts();
     this.loadingClients();
 
-    // Produto
-    this.form.get('productId')?.valueChanges.subscribe(() => {
-      this.filterProducts();
-    });
+    this.search.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.filterProducts());
 
-    // Cliente
-    this.form.get('clientId')?.valueChanges.subscribe(() => {
-      this.filterClients();
-    });
 
     this.form.get('clientId')?.valueChanges.subscribe((client: Client) => {
       if (client?.id) {
@@ -77,66 +81,107 @@ export class SalesOrderComponent implements OnInit {
       }
     });
 
-this.countOrders();
+    const id = this.route?.snapshot.queryParamMap.get('orderId');
+    if (id) {
+      this.orderId = Number(id);
+      this.loadOrder();
+    }
   }
 
-  countOrders() {
-    this.saleService.countOrdersCurrentDay().subscribe(
-      (count) => {
-        this.totalOrdersForToday = count + 1;
-      }
-    );
+  loadOrder(): void {
+    if (!this.orderId) return;
+    this.loadingOrder = true;
+    this.orderLoadError = false;
+    this.saleService.findOrder(this.orderId).pipe(takeUntil(this.destroy$), finalize(() => { this.loadingOrder = false; })).subscribe({
+      next: request => {
+        if (request.sale.saleStatus !== SaleStatus.ORDERS) {
+          this.snackbar.error('Só é possível editar pedidos pendentes.');
+          this.orderLoadError = true;
+          return;
+        }
+        this.sale = request.sale;
+        this.legacyPrices = request.items.some(item => item.unitPrice == null);
+        this.agreedPrices.clear();
+        this.saleItems = request.items.map(item => {
+          const price = item.unitPrice ?? item.product.salePrice;
+          this.agreedPrices.set(item.productId, price);
+          return { ...item, unitPrice: price };
+        });
+        this.dataSource.data = this.saleItems;
+        this.selectedClient = request.sale.client ?? null;
+        this.form.get('clientId')?.setValue(this.selectedClient);
+        this.form.get('clientId')?.disable();
+        this.calculateTotal();
+      },
+      error: err => { this.orderLoadError = true; this.snackbar.error(err.error?.detail || err.error?.message || 'Não foi possível carregar o pedido.'); }
+    });
   }
 
   loadingProducts() {
-    this.productService.findAvailableProducts().subscribe({
+    this.productService.findOrderProducts().subscribe({
       next: (data) => {
         this.products = data;
-        this.filteredProducts = data;
+        this.filterProducts();
       },
       error: (err) => console.error('Erro ao carregar produtos:', err)
     });
   }
 
   loadingClients() {
-    this.clientService.findAll(0, 100, '', 'asc').subscribe({
-      next: (data) => {
-        this.clients = data._embedded.client;
-        this.filteredClients = data._embedded.clients;
-      },
-      error: (err) => console.error('Erro ao carregar clientes:', err)
+    this.form.get('clientId')!.valueChanges.pipe(
+      startWith(''),
+      map(value => typeof value === 'string' ? value.trim() : null),
+      distinctUntilChanged(),
+      switchMap(search => {
+        if (search === null) return of(null);
+        this.clientsLoading = true;
+        this.clientsError = false;
+        return timer(300).pipe(
+          switchMap(() => this.clientService.findAll(0, 20, 'firstName', 'asc', search)),
+          catchError(() => { this.clientsError = true; return of(null); }),
+          finalize(() => { this.clientsLoading = false; })
+        );
+      }),
+      takeUntil(this.destroy$)
+    ).subscribe(data => {
+      this.clients = data?._embedded?.clients ?? [];
+      this.filteredClients = this.clients;
     });
   }
 
-  // Mostrar nome no input
-  displayProduct(prod: Product): string {
-    return prod?.name || '';
+  get blocked(): boolean {
+    return this.isSaving || this.isAdding || this.loadingOrder || this.orderLoadError;
+  }
+
+  get selectedProduct(): Product | null {
+    return this.form.get('productId')?.value ?? null;
+  }
+
+  // Preço combinado no pedido (mantido ao editar) ou o preço atual do produto.
+  priceOf(product: Product): number {
+    return this.agreedPrices.get(product.id!) ?? product.salePrice;
+  }
+
+  selectProduct(product: Product) {
+    if (this.blocked) return;
+    this.form.patchValue({ productId: product, quantity: null });
+    setTimeout(() => this.quantityInput?.nativeElement.focus());
+  }
+
+  clearSelection() {
+    this.form.patchValue({ productId: null, quantity: null });
+  }
+
+  quantityInCart(product: Product): number {
+    return this.saleItems.find(item => item.productId === product.id)?.quantity ?? 0;
   }
 
   // Filtro produtos
   filterProducts() {
-    const value = this.form.get('productId')?.value;
-
-    if (typeof value === 'string') {
-      this.filteredProducts = this.products.filter(p =>
-        p.name.toLowerCase().includes(value.toLowerCase())
-      );
-    } else {
-      this.filteredProducts = this.products;
-    }
-  }
-
-  // Filtro clientes
-  filterClients() {
-    const value = this.form.get('clientId')?.value;
-
-    if (typeof value === 'string') {
-      this.filteredClients = this.clients.filter(c =>
-        c.firstName.toLowerCase().includes(value.toLowerCase())
-      );
-    } else {
-      this.filteredClients = this.clients;
-    }
+    const value = this.search.value.trim().toLowerCase();
+    this.filteredProducts = value
+      ? this.products.filter(p => p.name.toLowerCase().includes(value) || (p.code ?? '').toLowerCase().includes(value))
+      : this.products;
   }
 
   displayClient(client: any): string {
@@ -147,7 +192,7 @@ this.countOrders();
 
   calculateTotal() {
     const total = this.saleItems.reduce((sum, item) => {
-      const price = item.product?.salePrice || 0;
+      const price = item.unitPrice ?? item.product?.salePrice ?? 0;
       return sum + (item.quantity * price);
     }, 0);
 
@@ -156,20 +201,14 @@ this.countOrders();
   }
 
   private addItemToSale(product: Product, quantity: number) {
-
-    // Calcular subtotal
-    const subTotal = quantity * product.salePrice;
-
-    // Montar item da venda
-    const item: SaleItem = {
-      productId: product.id!,
-      product: product,
-      quantity: quantity,
-    };
-
-    // Adicionar à lista e atualizar tabela
-    this.saleItems.push(item);
-    this.dataSource.data = this.saleItems;
+    // Produto já no pedido: soma a quantidade em vez de criar outra linha.
+    const existing = this.saleItems.find(item => item.productId === product.id);
+    if (existing) {
+      existing.quantity = Math.round((existing.quantity + quantity) * 1000) / 1000;
+    } else {
+      this.saleItems.push({ productId: product.id!, product, quantity, unitPrice: this.priceOf(product) });
+    }
+    this.dataSource.data = [...this.saleItems];
 
     if (this.saleItems.length >= 1 && this.selectedClient) {
       this.form.get('clientId')?.disable();
@@ -186,18 +225,19 @@ this.countOrders();
   }
 
   addItem() {
+    if (this.blocked) return;
     // Verificar se os campos obrigatórios estão preenchidos
     const product: Product = this.form.value.productId;
-    const quantity: number = this.form.value.quantity;
+    const quantity = Number(this.form.value.quantity);
     const client = this.selectedClient;
 
-    if (!product) {
+    if (!product?.id) {
       this.snackbar.error('Selecione um produto para adicionar ao pedido.');
       return;
     }
 
-    if (!quantity || quantity <= 0) {
-      this.snackbar.error('Informe uma quantidade válida.');
+    if (this.form.get('quantity')?.invalid) {
+      this.snackbar.error(QUANTITY_MESSAGE);
       return;
     }
 
@@ -205,35 +245,11 @@ this.countOrders();
       this.snackbar.error('Selecione um cliente para continuar.');
       return;
     }
-    const productAlreadyAdded = this.saleItems.some(
-      item => item.productId === product.id
-    );
-
-    if (productAlreadyAdded) {
-      this.snackbar.warning('Este produto já se encontra na lista do pedido.');
-      return;
-    }
-
-    this.stockService.findByProductId(product.id!).subscribe({
-      next: (stock) => {
-        if (stock.quantity < quantity) {
-          this.snackbar.error(
-            `Estoque insuficiente. Disponível: ${stock.quantity} unidade(s).`
-          );
-          return;
-        } else {
-          this.addItemToSale(product, quantity);
-        }
-      },
-      error: (err) => {
-        this.snackbar.error(
-          'Não foi possível verificar o estoque do produto.'
-        );
-      }
-    });
+    this.addItemToSale(product, quantity);
   }
 
   removeItem(item: SaleItem) {
+    if (this.isSaving || this.isAdding || this.loadingOrder || this.orderLoadError) return;
     this.saleItems = this.saleItems.filter(i => i !== item);
     this.dataSource.data = [...this.saleItems];
 
@@ -247,18 +263,20 @@ this.countOrders();
     this.snackbar.success('Produto removido do pedido.');
   }
 
-  editItem(item: SaleItem) {
-    // Preencher formulário
-    this.form.patchValue({
-      productId: item.product,
-      quantity: item.quantity
-    });
-
-    // Remover temporariamente para não duplicar
-    this.removeItem(item);
+  // Alterar a quantidade diretamente na linha. Pedidos não reservam stock; a API verifica ao concluir.
+  updateQuantity(item: SaleItem, input: HTMLInputElement) {
+    if (this.blocked) return;
+    if (quantityValidator(new FormControl(input.value))) {
+      this.snackbar.error(QUANTITY_MESSAGE);
+      input.value = String(item.quantity);
+      return;
+    }
+    item.quantity = Number(input.value);
+    this.calculateTotal();
   }
 
   processSale() {
+    if (this.isSaving || this.isAdding || this.loadingOrder || this.orderLoadError) return;
     if (this.saleItems.length === 0) {
       this.snackbar.error(
         'Adicione pelo menos um produto antes de finalizar o pedido.'
@@ -266,18 +284,37 @@ this.countOrders();
       return;
     }
 
+    if (!this.selectedClient?.id) {
+      this.snackbar.error('Selecione um cliente para continuar.');
+      return;
+    }
     this.saleRequest = {
       sale: {
-        clientId: this.selectedClient?.id,
+        clientId: this.selectedClient.id,
+        version: this.sale.version,
         totalValue: this.sale.totalValue,
         saleStatus: SaleStatus.ORDERS
       },
       items: this.saleItems
     };
 
-    this.saleService.create(this.saleRequest).subscribe({
+    const fingerprint = JSON.stringify(this.saleRequest);
+    if (!this.operationKey || fingerprint !== this.operationPayload) {
+      this.operationKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+      this.operationPayload = fingerprint;
+    }
+    this.isSaving = true;
+    const operation = this.orderId
+      ? this.saleService.updateOrder(this.orderId, this.saleRequest)
+      : this.saleService.create(this.saleRequest, this.operationKey);
+    operation.pipe(
+      finalize(() => { this.isSaving = false; })
+    ).subscribe({
       next: () => {
-        this.snackbar.success('Pedido registado com sucesso!');
+        this.operationKey = null;
+        this.operationPayload = '';
+        this.snackbar.success(this.orderId ? 'Pedido atualizado!' : 'Pedido registado sem reservar stock.');
+        if (this.orderId) { void this.router.navigate(['/sales/orderHistory']); return; }
         // Resetar tudo
         this.saleItems = [];
         this.dataSource.data = [];
@@ -285,11 +322,10 @@ this.countOrders();
         this.form.reset();
         this.form.get('clientId')?.enable();
         this.valueSale = 0;
-        this.countOrders();
       },
       error: (err) => {
         this.snackbar.error(
-          err.error?.message ||
+          err.error?.detail || err.error?.message ||
           'Não foi possível concluir o pedido. Tente novamente.'
         );
       }

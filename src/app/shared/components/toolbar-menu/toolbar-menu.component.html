@@ -1,22 +1,29 @@
 <mat-toolbar class="toolbar-menu" [class.mat-elevation-z4]="shadow">
   <mat-toolbar-row>
-    <a href="/dashboard" mat-button class="logo">
-      <img src="assets/log.png" class="logo-img" />
-      <span class="title" *ngIf="!popText">Mariscos do Índico</span>
-      <span class="title" *ngIf="popText">Mariscos do Índico - {{menuTitle}}</span>
+    <button
+      mat-icon-button
+      class="menu-toggle"
+      [matTooltip]="menuOpened ? 'Fechar menu' : 'Abrir menu'"
+      [attr.aria-label]="menuOpened ? 'Fechar menu' : 'Abrir menu'"
+      (click)="toggleMenu.emit()"
+    >
+      <mat-icon>{{ menuOpened ? 'menu_open' : 'menu' }}</mat-icon>
+    </button>
+    <a routerLink="/" mat-button class="logo" *ngIf="company.company$ | async as brand">
+      <img [src]="logo(brand)" class="logo-img" width="56" height="56" alt="" />
+      <span class="title" *ngIf="!popText || !menuTitle">{{ brand.name }}</span>
+      <span class="title" *ngIf="popText && menuTitle">{{ brand.name }} - {{menuTitle}}</span>
     </a>
     <div class="content-center">
-      <button mat-button [matMenuTriggerFor]="beforeMenu" class="btn">
-        <span>Menu</span>
-        <mat-icon>more_vert</mat-icon>
+      <button
+        mat-icon-button
+        class="theme-toggle"
+        [matTooltip]="themeService.theme === 'dark' ? 'Modo claro' : 'Modo escuro'"
+        [attr.aria-label]="themeService.theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'"
+        (click)="themeService.toggle()"
+      >
+        <mat-icon>{{ themeService.theme === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
-      <mat-menu #beforeMenu="matMenu">
-        <a *ngFor="let item of items_menu" mat-menu-item
-          [routerLink]="item.link" routerLinkActive="active">
-        <mat-icon fontSet="fa" [fontIcon]="item.icon"></mat-icon>
-        <span>{{item.label}}</span>
-      </a>
-      </mat-menu>
       <div>
         <button mat-button [matMenuTriggerFor]="menu" class="btn">
           <mat-icon class="space-right-icon">account_circle</mat-icon>
@@ -31,7 +38,7 @@
           <mat-divider></mat-divider>
           <a routerLink="/auth/login" mat-menu-item (click)="logout()">
             <mat-icon>logout</mat-icon>
-            <span>Sign out</span>
+            <span>Terminar sessão</span>
           </a>
         </mat-menu>
       </div>

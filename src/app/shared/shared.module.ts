@@ -1,4 +1,7 @@
+import { ProductPhotoComponent } from './components/product-photo/product-photo.component';
+import { ProductPhotoDialogComponent } from './components/product-photo/product-photo-dialog.component';
 import { NgModule } from '@angular/core';
+import { ResponsiveTableDirective } from './directives/responsive-table.directive';
 import { ToolbarTitleComponent } from './components/toolbar-title/toolbar-title.component';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
@@ -27,7 +30,6 @@ import { AddProductComponent } from './dialog/product/add-product/add-product.co
 import { AddUnitComponent } from './dialog/settings/add-unit/add-unit.component';
 import { StockStatusPipe } from './pipes/stock-status.pipe';
 import { AddStockComponent } from './dialog/stock/add-stock/add-stock.component';
-import { StockDialogComponent } from './dialog/stock/stock-dialog/stock-dialog.component';
 import { AddStockMovementComponent } from './dialog/stock/add-stock-movement/add-stock-movement.component';
 import { MatTableModule } from '@angular/material/table';
 import { MovementTypePipe } from './pipes/movement-type.pipe';
@@ -37,6 +39,7 @@ import { MtzCurrencyPipe } from './components/mask/mtz-currency.pipe';
 
 @NgModule({
   imports: [
+    ResponsiveTableDirective,
     CommonModule,
     RouterModule,
     MatToolbarModule,
@@ -59,6 +62,7 @@ import { MtzCurrencyPipe } from './components/mask/mtz-currency.pipe';
     MtzCurrencyPipe
   ],
   declarations: [
+    ProductPhotoComponent, ProductPhotoDialogComponent,
     ToolbarTitleComponent,
     MainLayoutComponent,
     ToolbarMenuComponent,
@@ -69,12 +73,14 @@ import { MtzCurrencyPipe } from './components/mask/mtz-currency.pipe';
     AddProductComponent,
     AddUnitComponent,
     AddStockComponent,
-    StockDialogComponent,
     AddStockMovementComponent,
     MovementTypePipe,
     ViewOrderComponent,
   ],
   exports: [
+    ResponsiveTableDirective,
+    MtzCurrencyPipe,
+    ProductPhotoComponent,
     CommonModule,
     RouterModule,
     ToolbarTitleComponent,

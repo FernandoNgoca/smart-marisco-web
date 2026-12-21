@@ -1,0 +1,33 @@
+// O recibo imita papel: cores fixas, iguais no modo claro, no escuro e na impressão (ver RECEIPT_PRINT_CSS).
+.receipt-actions { margin: 20px 0; }
+.receipt-paper {
+  max-width: 760px; margin: 24px auto; padding: 32px;
+  background: #fff; color: #0f2537;
+  border: 1px solid #e4e9ef; border-radius: 12px; box-shadow: 0 8px 30px rgba(15, 37, 55, .08);
+}
+header { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-bottom: 3px solid #0077b6; padding-bottom: 16px; margin-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo { width: 64px; height: 64px; object-fit: contain; }
+h2 { margin: 0 0 2px; font-size: 20px; color: #0077b6; }
+h3 { margin: 0 0 4px; font-size: 18px; }
+p { margin: 4px 0; }
+header p { color: #5b6b7a; }
+.meta { text-align: right; }
+.parties { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.parties p { display: flex; flex-direction: column; }
+.parties span { font-size: 12px; color: #5b6b7a; }
+.receipt-table { overflow-x: auto; }
+table { width: 100%; min-width: 520px; border-collapse: collapse; margin: 20px 0; }
+th { background: #f5f7fa; color: #5b6b7a; font-size: 12px; font-weight: 600; }
+th, td { padding: 10px 8px; border-bottom: 1px solid #e4e9ef; text-align: left; }
+.numeric { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.total { display: flex; justify-content: flex-end; align-items: baseline; gap: 16px; padding: 12px 8px; border-top: 2px solid #0f2537; }
+.total span { color: #5b6b7a; }
+.total strong { font-size: 24px; }
+.note { font-size: 12px; color: #5b6b7a; }
+.payment { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 0 0 0 auto; max-width: 280px; padding: 4px 8px 0; font-size: 13px; }
+.payment dt { color: #5b6b7a; }
+.payment dd { margin: 0; text-align: right; }
+.thanks { margin-top: 20px; text-align: center; color: #5b6b7a; font-size: 13px; }
+.company { margin: 2px 0 0; font-size: 11px; color: #5b6b7a; }
+@media (max-width: 600px) { .receipt-paper { padding: 16px; } header { flex-wrap: wrap; } .meta { text-align: left; } }

@@ -1,0 +1,16 @@
+<section class="not-found" aria-labelledby="not-found-title">
+  <span class="code" aria-hidden="true">404</span>
+  <span class="icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
+  <h1 id="not-found-title">Página não encontrada</h1>
+  <p>
+    O endereço <code>{{ path }}</code> não existe ou foi alterado.
+    Verifique o link ou use o menu para continuar.
+  </p>
+  <div class="actions">
+    <a class="primary" routerLink="/"><i class="fa-solid fa-house" aria-hidden="true"></i> Voltar ao início</a>
+    <button type="button" class="secondary" (click)="goBack()">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Página anterior
+    </button>
+  </div>
+  <a class="help" routerLink="/support">Precisa de ajuda? Abrir Suporte</a>
+</section>

@@ -1,0 +1,27 @@
+@use '../../form-dialog';
+
+.full { width: 100%; }
+
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--app-primary-soft);
+  color: var(--app-text);
+
+  strong { color: var(--app-link); }
+}
+
+.summary {
+  margin: -4px 0 16px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--app-primary);
+  border-radius: 6px;
+  background: var(--app-background);
+  color: var(--app-text);
+  font-size: 14px;
+}

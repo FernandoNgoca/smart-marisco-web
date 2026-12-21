@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
@@ -8,6 +9,7 @@ import { ConfirmDialogComponent } from '@app/shared/dialog/confirm-dialog.compon
 import { AddStockComponent } from '@app/shared/dialog/stock/add-stock/add-stock.component';
 import { StockDialogComponent } from '@app/shared/dialog/stock/stock-dialog/stock-dialog.component';
 import { Stock } from '@app/shared/models/stock';
+import { minStockOf } from '@app/shared/models/product';
 
 @Component({
   selector: 'app-stock-list',
@@ -17,9 +19,11 @@ import { Stock } from '@app/shared/models/stock';
 export class StockListComponent implements OnInit, AfterViewInit {
 
   displayedColumns: string[] = [
+    'image',
     'product',
     'quantity',
     'unit',
+    'state',
     'action'
   ];
 
@@ -27,6 +31,8 @@ export class StockListComponent implements OnInit, AfterViewInit {
   totalElements = 0;
   pageSize = 5;
   pageIndex = 0;
+  minStock(stock: Stock): number { return minStockOf(stock.product); }
+  formatQuantity(value: number): string { return new Intl.NumberFormat('pt-PT', {maximumFractionDigits: 3}).format(value); }
   filterValue = '';
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -35,10 +41,12 @@ export class StockListComponent implements OnInit, AfterViewInit {
   constructor(
     private stockService: StockService,
     private dialog: MatDialog,
-    private snackbar: SnackbarService
+    private snackbar: SnackbarService,
+    private route: ActivatedRoute
   ) { }
 
   ngOnInit(): void {
+    this.filterValue = this.route.snapshot.queryParamMap.get('search') || '';
     this.loadStocks();
   }
 
@@ -106,26 +114,13 @@ export class StockListComponent implements OnInit, AfterViewInit {
     });
   }
 
-  editarStock(stock: Stock): void {
-    const dialogRef = this.dialog.open(AddStockComponent, {
-      width: '600px',
-      data: { stock }
-    });
-
-    dialogRef.afterClosed().subscribe((result: Stock | undefined) => {
-      if (result) {
-        this.loadStocks();
-      }
-    });
-  }
-
   desativarStock(stock: Stock): void {
     // Confirmar ação com o usuário
     const confirmDialog = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
       data: {
         title: 'Desativar Produto',
-        message: `Tem certeza que deseja desativar o Estoque "${stock.product?.name} "?`,
+        message: `Tem certeza que deseja desativar o stock de "${stock.product?.name}"?`,
         confirmText: 'Desativar',
         cancelText: 'Cancelar',
         color: 'warn',

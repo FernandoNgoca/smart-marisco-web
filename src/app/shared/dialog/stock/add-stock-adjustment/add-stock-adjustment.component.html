@@ -1,0 +1,63 @@
+<h2 mat-dialog-title class="dialog-title">
+  <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+  Registar ajuste de stock
+</h2>
+
+<mat-dialog-content [formGroup]="form">
+  <p class="current">
+    <span>{{ data.stock.product?.name }}</span>
+    <strong>Stock atual: {{ fmt(current) }} {{ unit }}</strong>
+  </p>
+
+  <mat-form-field appearance="outline" class="full">
+    <mat-label>Motivo</mat-label>
+    <mat-select formControlName="reason" required>
+      <mat-option *ngFor="let reason of reasons" [value]="reason.value">{{ reason.label }}</mat-option>
+    </mat-select>
+    <mat-hint *ngIf="hint">{{ hint }}</mat-hint>
+    <mat-error>Escolha o motivo do ajuste.</mat-error>
+  </mat-form-field>
+
+  <ng-container *ngIf="form.controls.reason.value">
+    <mat-form-field appearance="outline" class="full" *ngIf="!isCount">
+      <mat-label>Quantidade a retirar ({{ unit }})</mat-label>
+      <input matInput type="number" formControlName="quantity" min="0.001" [max]="current" step="0.001" placeholder="Ex: 1,5" />
+      <mat-error *ngIf="form.controls.quantity.hasError('aboveStock')">Não pode retirar mais do que o stock atual ({{ fmt(current) }} {{ unit }}).</mat-error>
+      <mat-error *ngIf="form.controls.quantity.hasError('quantity')">{{ quantityMessage }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full" *ngIf="isCount">
+      <mat-label>Quantidade contada ({{ unit }})</mat-label>
+      <input matInput type="number" formControlName="countedQuantity" min="0" [max]="maxQuantity" step="0.001" placeholder="O que existe agora" />
+      <mat-error>Use uma quantidade entre 0 e 9 999 999,999, com até 3 casas decimais.</mat-error>
+    </mat-form-field>
+
+    <p class="summary" *ngIf="resulting !== null" role="status">
+      <ng-container *ngIf="isCount; else exitSummary">
+        <ng-container *ngIf="difference === 0">A contagem é igual ao stock atual.</ng-container>
+        <ng-container *ngIf="difference !== null && difference > 0">Entrada de <strong>{{ fmt(difference) }} {{ unit }}</strong>.</ng-container>
+        <ng-container *ngIf="difference !== null && difference < 0">Saída de <strong>{{ fmt(-difference) }} {{ unit }}</strong>.</ng-container>
+      </ng-container>
+      <ng-template #exitSummary>Saída de <strong>{{ fmt(current - resulting) }} {{ unit }}</strong>.</ng-template>
+      O stock fica com <strong>{{ fmt(resulting) }} {{ unit }}</strong>.
+    </p>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Nota (opcional)</mat-label>
+      <textarea matInput formControlName="note" rows="2" [maxlength]="maxNote" placeholder="Ex: caixa partida no transporte"></textarea>
+      <mat-hint align="end">{{ noteLength }}/{{ maxNote }}</mat-hint>
+    </mat-form-field>
+  </ng-container>
+
+  <p *ngIf="saveError" class="field-error" role="alert">{{ saveError }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions class="app-action-row" align="end">
+  <button mat-button type="button" class="app-button btn-cancel" (click)="cancel()" [disabled]="isLoading">
+    <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i> Cancelar
+  </button>
+  <button mat-raised-button type="button" class="app-button btn-save" (click)="save()" [disabled]="form.invalid || isLoading || difference === 0">
+    <i *ngIf="!isLoading" class="fa-regular fa-floppy-disk" aria-hidden="true"></i>
+    {{ isLoading ? 'A registar...' : 'Registar ajuste' }}
+  </button>
+</mat-dialog-actions>

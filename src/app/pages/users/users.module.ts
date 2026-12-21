@@ -1,3 +1,4 @@
+import { UserDetailsComponent } from './user-details/user-details.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UsersRoutingModule } from './users-routing.module';
@@ -20,10 +21,13 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
+import { PT_PAGINATOR_PROVIDER } from '@app/shared/i18n/pt-paginator-intl';
 
 
 @NgModule({
+  providers: [PT_PAGINATOR_PROVIDER],
   declarations: [
+    UserDetailsComponent,
     UsersComponent,
     MyProfileComponent,
     AllUsersComponent,

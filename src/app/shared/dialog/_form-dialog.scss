@@ -1,0 +1,146 @@
+// Estilos partilhados pelas janelas de adicionar, editar e ver (produto, cliente, stock, configurações).
+
+// Cabeçalho claro com ícone em destaque; ocupa a largura toda do diálogo.
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -24px -24px 0;
+  padding: 18px 24px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  color: var(--app-text);
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
+
+  i {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--app-primary-soft);
+    color: var(--app-link);
+    font-size: 15px;
+  }
+}
+
+mat-dialog-content.mat-dialog-content {
+  padding-top: 20px;
+  padding-bottom: 8px;
+}
+
+// Rodapé fixo com as ações, separado do conteúdo.
+mat-dialog-actions.mat-dialog-actions {
+  margin: 0 -24px -24px;
+  padding: 14px 24px;
+  min-height: 0;
+  gap: 12px;
+  justify-content: flex-end;
+  border-top: 1px solid var(--app-border);
+  background: var(--app-background);
+  border-radius: 0 0 var(--app-radius) var(--app-radius);
+
+  button { min-width: 110px; }
+}
+
+// Título de secção: pequeno, em maiúsculas, com linha.
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--app-muted);
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--app-border);
+  }
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.row mat-form-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.full,
+mat-form-field {
+  width: 100%;
+}
+
+.field-error {
+  margin: 12px 0;
+  color: var(--app-danger);
+}
+
+// Imagem do produto.
+.image-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  small { color: var(--app-muted); }
+}
+
+.preview img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--app-border);
+}
+
+.image-preview-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px dashed var(--app-input-outline);
+  border-radius: 12px;
+  background: var(--app-background);
+}
+
+.image-preview-container img {
+  width: 300px;
+  max-width: 100%;
+  height: 180px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.avatar-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  button { min-width: 120px; }
+}
+
+// Modo de consulta: campos sem contorno, só leitura.
+.view-mode .row { gap: 20px; }
+
+.view-mode mat-form-field {
+  border-radius: 8px;
+  background: var(--app-background);
+}
+
+@media (max-width: 600px) {
+  .row { flex-direction: column; gap: 0; }
+  mat-dialog-actions.mat-dialog-actions {
+    flex-wrap: wrap;
+    button { flex: 1 1 120px; }
+  }
+}

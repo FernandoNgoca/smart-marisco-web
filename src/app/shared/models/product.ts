@@ -11,7 +11,11 @@ export interface Product extends Auditable {
   unitId: number;
   species?: Species,
   code?: string,
-  image?:string
+  image?:string,
+  hasStock?: boolean,
+  stockQuantity?: number,
+  /** Stock mínimo de alerta na unidade do produto; null usa DEFAULT_MIN_STOCK. */
+  minStock?: number | null
 }
 
 export interface PagedProducts {
@@ -42,4 +46,10 @@ export interface PagedUnits {
     totalPages: number;
     number: number;
   };
+}
+/** Stock mínimo de alerta dos produtos que não definem o seu (o mesmo valor da API). */
+export const DEFAULT_MIN_STOCK = 5;
+
+export function minStockOf(product?: { minStock?: number | null } | null): number {
+  return product?.minStock ?? DEFAULT_MIN_STOCK;
 }

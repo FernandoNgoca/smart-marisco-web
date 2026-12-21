@@ -1,10 +1,71 @@
-<div class="content mat-elevation-z4">
-  <app-toolbar-title title="Suporte" icon="fa-headset">
-    <button mat-icon-button>
-      <mat-icon>share</mat-icon>
-    </button>
-  </app-toolbar-title>
-  <div class="container">
-    <router-outlet></router-outlet>
-  </div>
+<div class="content">
+  <app-toolbar-title title="Suporte" icon="fa-headset"></app-toolbar-title>
+  <section class="support-intro">
+    <img [src]="logo(companyService.current)" alt="" class="intro-logo" />
+    <div class="intro-text">
+      <h1>Como podemos ajudar?</h1>
+      <p>Guias rápidos para as tarefas do dia a dia no {{ companyService.current.name }}.</p>
+      <label class="search" for="support-search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <span class="sr-only">Pesquisar ajuda</span>
+        <input id="support-search" type="search" placeholder="Pesquisar: pedido, stock, recibo, relatório…" #search
+          [value]="query" (input)="query=search.value">
+      </label>
+    </div>
+  </section>
+
+  <section aria-labelledby="guides-title">
+    <h2 id="guides-title">Ajuda rápida</h2>
+    <div class="guide-grid">
+      <article class="guide-card" *ngFor="let topic of visibleTopics">
+        <div class="guide-heading"><span class="guide-icon"><i class="fa-solid" [ngClass]="topic.icon" aria-hidden="true"></i></span><h3>{{topic.title}}</h3></div>
+        <ol><li *ngFor="let step of topic.steps">{{step}}</li></ol>
+        <a [routerLink]="topic.route">{{topic.linkLabel}} <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+    <p class="empty" *ngIf="!visibleTopics.length">Nenhum guia encontrado. Experimente outra palavra.</p>
+  </section>
+
+  <section class="faq-section" aria-labelledby="faq-title">
+    <h2 id="faq-title">Perguntas frequentes</h2>
+    <details *ngFor="let question of visibleQuestions">
+      <summary>{{question.title}}</summary>
+      <p>{{question.answer}}</p>
+    </details>
+    <p class="empty" *ngIf="!visibleQuestions.length">Nenhuma pergunta encontrada para esta pesquisa.</p>
+  </section>
+
+  <section class="contact-panel" aria-labelledby="contact-title">
+    <div><h2 id="contact-title">Ainda precisa de ajuda?</h2>
+      <p>Ao contactar o suporte, indique a tela, os passos realizados e a mensagem de erro. Pode juntar uma captura de ecrã.</p>
+      <p *ngIf="contactLoaded && !contact.email && !contact.whatsapp">Os contactos de suporte ainda não estão disponíveis. Contacte o responsável pelo sistema na sua organização.</p>
+      <p *ngIf="contact.hours"><strong>Atendimento:</strong> {{contact.hours}}</p>
+      <button *ngIf="canEditContacts && !editing" type="button" class="edit-contacts" (click)="startEditing()">
+        <i class="fa-solid fa-pen" aria-hidden="true"></i> Editar contactos
+      </button>
+    </div>
+    <form *ngIf="editing" class="contact-form" [formGroup]="contactForm" (ngSubmit)="saveContacts()">
+      <label>Email
+        <input type="email" formControlName="email" maxlength="120" placeholder="suporte@empresa.co.mz" />
+        <small class="field-error" *ngIf="contactForm.controls.email.touched && contactForm.controls.email.invalid">Indique um email válido.</small>
+      </label>
+      <label>WhatsApp
+        <input type="tel" formControlName="whatsapp" placeholder="+258 84 123 4567" />
+        <small class="field-error" *ngIf="contactForm.controls.whatsapp.touched && contactForm.controls.whatsapp.invalid">Use o indicativo do país, por exemplo +258 84 123 4567.</small>
+      </label>
+      <label>Horário de atendimento
+        <input type="text" formControlName="hours" maxlength="120" placeholder="Segunda a sexta, 8h–17h" />
+      </label>
+      <p class="field-error" role="alert" *ngIf="saveError">{{ saveError }}</p>
+      <div class="form-actions">
+        <button type="button" class="secondary" (click)="editing = false" [disabled]="saving">Cancelar</button>
+        <button type="submit" class="primary" [disabled]="saving">{{ saving ? 'A guardar...' : 'Guardar contactos' }}</button>
+      </div>
+      <small class="hint">Deixe um campo vazio para não o mostrar. Os contactos aparecem a todos os utilizadores.</small>
+    </form>
+    <div class="contact-actions" *ngIf="!editing && (contact.email || contact.whatsapp)">
+      <a *ngIf="contact.email" [href]="emailLink"><i class="fa-regular fa-envelope" aria-hidden="true"></i> Enviar email</a>
+      <a *ngIf="contact.whatsapp" [href]="whatsappLink" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp <span class="sr-only">(abre num novo separador)</span></a>
+    </div>
+  </section>
 </div>

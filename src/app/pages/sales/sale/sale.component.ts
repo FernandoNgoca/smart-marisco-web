@@ -1,5 +1,8 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
+import { QUANTITY_MESSAGE, quantityValidator } from '@app/shared/validators/quantity.validator';
+import { Subject, of, timer, switchMap, catchError, finalize, takeUntil, map, distinctUntilChanged, startWith } from 'rxjs';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { MatTableDataSource } from '@angular/material/table';
 import { ClientService } from '@app/services/client.service';
 import { ProductService } from '@app/services/product.service';
@@ -9,28 +12,25 @@ import { StockService } from '@app/services/stock.service';
 import { Client } from '@app/shared/models/client';
 import { Product } from '@app/shared/models/product';
 import { Sale, SaleItem, SaleRequest, SaleStatus } from '@app/shared/models/sale';
+import { PaymentPanelComponent, PaymentState } from '@app/shared/components/payment-panel/payment-panel.component';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   selector: 'app-sale',
   templateUrl: './sale.component.html',
   styleUrls: ['./sale.component.scss']
 })
-export class SaleComponent implements OnInit {
+export class SaleComponent implements OnInit, OnDestroy {
 
-  displayedColumns: string[] = [
-    'image',
-    'productName',
-    'unitaryValue',
-    'quantity',
-    'unit',
-    'totalValue',
-    'action'
-  ];
+  @ViewChild('quantityInput') quantityInput?: ElementRef<HTMLInputElement>;
+  @ViewChild(PaymentPanelComponent) paymentPanel?: PaymentPanelComponent;
+  /** Pagamento escolhido no carrinho; null enquanto faltar a forma ou o valor entregue. */
+  payment: PaymentState = null;
 
   dataSource = new MatTableDataSource<SaleItem>();
   saleItems: SaleItem[] = [];
-  totalSalesForToday: number = 0;
   valueSale: number = 0;
+  search = new FormControl('', { nonNullable: true });
   products: Product[] = [];
   filteredProducts: Product[] = [];
   clients: Client[] = [];
@@ -39,6 +39,15 @@ export class SaleComponent implements OnInit {
   sale: Sale = {} as Sale;
   saleRequest = {} as SaleRequest;
   form: FormGroup;
+  isSaving = false;
+  isAdding = false;
+  clientsLoading = false;
+  clientsError = false;
+  private destroy$ = new Subject<void>();
+  private operationKey: string | null = null;
+  private operationPayload = '';
+
+  ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }
 
   constructor(
     private fb: FormBuilder,
@@ -47,11 +56,13 @@ export class SaleComponent implements OnInit {
     private snackbar: SnackbarService,
     private saleService: SaleService,
     private stockService: StockService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+    private auth: AuthService
   ) {
     this.form = this.fb.group({
       productId: [null,],
-      quantity: [null,],
+      quantity: [null, quantityValidator],
       clientId: [null,]
     });
   }
@@ -60,32 +71,7 @@ export class SaleComponent implements OnInit {
     this.loadingProducts();
     this.loadingClients();
 
-    // Produto
-    this.form.get('productId')?.valueChanges.subscribe(() => {
-      this.filterProducts();
-    });
-
-    // Cliente
-    this.form.get('clientId')?.valueChanges.subscribe(() => {
-      this.filterClients();
-    });
-
-    // Ao selecionar um produto
-    this.form.get('productId')?.valueChanges.subscribe((product: Product) => {
-      // Limpar campos dependentes
-      this.form.patchValue({
-        unitId: null,
-        quantity: null,
-      });
-    });
-
-    // Ao selecionar uma unidade
-    this.form.get('unitId')?.valueChanges.subscribe((unitId: number) => {
-      // Limpar quantidade sempre que mudar a unidade
-      this.form.patchValue({
-        quantity: null
-      });
-    });
+    this.search.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.filterProducts());
 
     this.form.get('clientId')?.valueChanges.subscribe((client: Client) => {
       if (client?.id) {
@@ -94,73 +80,114 @@ export class SaleComponent implements OnInit {
         this.selectedClient = null;
       }
     });
-
-    this.countSalas();
-  }
-
-  countSalas() {
-    this.saleService.countSalesCurrentDay().subscribe(
-      (count) => {
-        this.totalSalesForToday = count + 1;
-      }
-    );
   }
 
   loadingProducts() {
     this.productService.findAvailableProducts().subscribe({
       next: (data) => {
         this.products = data;
-        this.filteredProducts = data;
+        this.filterProducts();
       },
       error: (err) => console.error('Erro ao carregar produtos:', err)
     });
   }
 
   loadingClients() {
-    this.clientService.findAll(0, 100, '', 'asc').subscribe({
-      next: (data) => {
-        this.clients = data._embedded.client;
-        this.filteredClients = data._embedded.clients;
-      },
-      error: (err) => console.error('Erro ao carregar clientes:', err)
+    this.form.get('clientId')!.valueChanges.pipe(
+      startWith(''),
+      map(value => typeof value === 'string' ? value.trim() : null),
+      distinctUntilChanged(),
+      switchMap(search => {
+        if (search === null) return of(null);
+        this.clientsLoading = true;
+        this.clientsError = false;
+        return timer(300).pipe(
+          switchMap(() => this.clientService.findAll(0, 20, 'firstName', 'asc', search)),
+          catchError(() => { this.clientsError = true; return of(null); }),
+          finalize(() => { this.clientsLoading = false; })
+        );
+      }),
+      takeUntil(this.destroy$)
+    ).subscribe(data => {
+      this.clients = data?._embedded?.clients ?? [];
+      this.filteredClients = this.clients;
     });
   }
 
-  // Mostrar nome no input
-  displayProduct(prod: Product): string {
-    return prod?.name || '';
+  get selectedProduct(): Product | null {
+    return this.form.get('productId')?.value ?? null;
+  }
+
+  // Escolher um produto na grelha e passar o foco para a quantidade.
+  selectProduct(product: Product) {
+    if (this.isSaving || this.isAdding) return;
+    this.form.patchValue({ productId: product, quantity: null });
+    setTimeout(() => this.quantityInput?.nativeElement.focus());
+  }
+
+  clearSelection() {
+    this.form.patchValue({ productId: null, quantity: null });
+  }
+
+  quantityInCart(product: Product): number {
+    return this.saleItems.find(item => item.productId === product.id)?.quantity ?? 0;
   }
 
   // Filtro produtos
   filterProducts() {
-    const value = this.form.get('productId')?.value;
-
-    if (typeof value === 'string') {
-      this.filteredProducts = this.products.filter(p =>
-        p.name.toLowerCase().includes(value.toLowerCase())
-      );
-    } else {
-      this.filteredProducts = this.products;
-    }
-  }
-
-  // Filtro clientes
-  filterClients() {
-    const value = this.form.get('clientId')?.value;
-
-    if (typeof value === 'string') {
-      this.filteredClients = this.clients.filter(c =>
-        c.firstName.toLowerCase().includes(value.toLowerCase())
-      );
-    } else {
-      this.filteredClients = this.clients;
-    }
+    const value = this.search.value.trim().toLowerCase();
+    this.filteredProducts = value
+      ? this.products.filter(p => p.name.toLowerCase().includes(value) || (p.code ?? '').toLowerCase().includes(value))
+      : this.products;
   }
 
   displayClient(client: any): string {
     const first = client?.firstName || '';
     const last = client?.lastName || '';
     return `${first} ${last}`.trim();
+  }
+
+  /** Desconto do Gerente no carrinho; a API volta a calcular e a validar (limite de 20%, motivo obrigatório). */
+  readonly maxDiscountPercent = 20;
+  discountOpen = false;
+  discountType: 'PERCENT' | 'AMOUNT' = 'PERCENT';
+  discountInput = '';
+  discountReason = '';
+
+  get canDiscount(): boolean { return this.auth.hasAnyRole(['ROLE_MANAGER']) && !this.auth.hasAnyRole(['ROLE_ADMIN']); }
+
+  private round(value: number): number { return Math.round((value + Number.EPSILON) * 100) / 100; }
+
+  /** Valor do desconto em MT, ou null se o campo estiver vazio ou inválido. */
+  get discountAmount(): number | null {
+    const text = this.discountInput.replace(/\s/g, '').replace(',', '.');
+    if (!this.discountOpen || !/^\d+(\.\d{1,2})?$/.test(text) || Number(text) <= 0) return null;
+    return this.discountType === 'PERCENT' ? this.round(this.valueSale * Number(text) / 100) : this.round(Number(text));
+  }
+
+  get maxDiscount(): number { return this.round(this.valueSale * this.maxDiscountPercent / 100); }
+
+  /** Mensagem do que falta para o desconto ser válido; vazio quando está pronto. */
+  get discountProblem(): string {
+    if (!this.discountOpen) return '';
+    const amount = this.discountAmount;
+    if (amount === null) return 'Indique um desconto maior que zero, com até 2 casas decimais.';
+    if (amount > this.maxDiscount) return `O desconto não pode passar de ${this.maxDiscountPercent}% do valor.`;
+    if (this.discountReason.trim().length < 3) return 'Indique o motivo do desconto.';
+    return '';
+  }
+
+  /** Total a pagar: o subtotal menos o desconto, quando o desconto é válido. */
+  get totalToPay(): number {
+    const amount = this.discountAmount;
+    return amount !== null && !this.discountProblem ? this.round(this.valueSale - amount) : this.valueSale;
+  }
+
+  clearDiscount(): void {
+    this.discountOpen = false;
+    this.discountInput = '';
+    this.discountReason = '';
+    this.discountType = 'PERCENT';
   }
 
   calculateTotal() {
@@ -174,19 +201,14 @@ export class SaleComponent implements OnInit {
   }
 
   private addItemToSale(product: Product, quantity: number) {
-    // Calcular subtotal
-    const subTotal = quantity * product.salePrice;
-
-    // Montar item da venda
-    const item: SaleItem = {
-      productId: product.id!,
-      product: product,
-      quantity: quantity,
-    };
-
-    // Adicionar à lista e atualizar tabela
-    this.saleItems.push(item);
-    this.dataSource.data = this.saleItems;
+    // Produto já no carrinho: soma a quantidade em vez de criar outra linha.
+    const existing = this.saleItems.find(item => item.productId === product.id);
+    if (existing) {
+      existing.quantity = roundQuantity(existing.quantity + quantity);
+    } else {
+      this.saleItems.push({ productId: product.id!, product, quantity });
+    }
+    this.dataSource.data = [...this.saleItems];
 
     if (this.saleItems.length >= 1 && this.selectedClient) {
       this.form.get('clientId')?.disable();
@@ -203,34 +225,32 @@ export class SaleComponent implements OnInit {
   }
 
   addItem() {
+    if (this.isSaving || this.isAdding) return;
     // Verificar se os campos obrigatórios estão preenchidos
     const product: Product = this.form.value.productId;
-    const quantity: number = this.form.value.quantity;
+    const quantity = Number(this.form.value.quantity);
 
-    if (!product) {
+    if (!product?.id) {
       this.snackbar.error('Selecione um produto para adicionar à venda.');
       return;
     }
 
-    if (!quantity || quantity <= 0) {
-      this.snackbar.error('Informe uma quantidade válida.');
+    if (this.form.get('quantity')?.invalid) {
+      this.snackbar.error(QUANTITY_MESSAGE);
       return;
     }
 
-    const productAlreadyAdded = this.saleItems.some(
-      item => item.productId === product.id
-    );
+    const wanted = roundQuantity(this.quantityInCart(product) + quantity);
 
-    if (productAlreadyAdded) {
-      this.snackbar.warning('Este produto já foi adicionado à venda.');
-      return;
-    }
-
-    this.stockService.findByProductId(product.id!).subscribe({
+    this.isAdding = true;
+    this.stockService.findByProductId(product.id!).pipe(
+      finalize(() => { this.isAdding = false; })
+    ).subscribe({
       next: (stock) => {
-        if (stock.quantity < quantity) {
+        product.stockQuantity = stock.quantity;
+        if (stock.quantity < wanted) {
           this.snackbar.error(
-            `Estoque insuficiente. Disponível: ${stock.quantity} unidade(s).`
+            `Stock insuficiente. Disponível: ${stock.quantity} ${product.unit?.symbol ?? 'unidade(s)'}.`
           );
           return;
         } else {
@@ -239,13 +259,14 @@ export class SaleComponent implements OnInit {
       },
       error: (err) => {
         this.snackbar.error(
-          'Não foi possível verificar o estoque do produto. Tente novamente.', err
+          'Não foi possível verificar o stock do produto. Tente novamente.', err
         );
       }
     });
   }
 
   removeItem(item: SaleItem) {
+    if (this.isSaving || this.isAdding) return;
     this.saleItems = this.saleItems.filter(i => i !== item);
     this.dataSource.data = [...this.saleItems];
 
@@ -259,22 +280,37 @@ export class SaleComponent implements OnInit {
     this.calculateTotal();
   }
 
-  editItem(item: SaleItem) {
-    // Preencher formulário
-    this.form.patchValue({
-      productId: item.product,
-      quantity: item.quantity
-    });
-
-    // Remover temporariamente para não duplicar
-    this.removeItem(item);
+  // Alterar a quantidade diretamente na linha do carrinho.
+  updateQuantity(item: SaleItem, input: HTMLInputElement) {
+    if (this.isSaving || this.isAdding) return;
+    const quantity = Number(input.value);
+    const available = item.product.stockQuantity;
+    if (quantityValidator(new FormControl(input.value))) {
+      this.snackbar.error(QUANTITY_MESSAGE);
+    } else if (available != null && quantity > available) {
+      this.snackbar.error(`Stock insuficiente. Disponível: ${available} ${item.product.unit?.symbol ?? 'unidade(s)'}.`);
+    } else {
+      item.quantity = quantity;
+      this.calculateTotal();
+      return;
+    }
+    input.value = String(item.quantity);
   }
 
   processSale() {
+    if (this.isSaving || this.isAdding) return;
     if (this.saleItems.length === 0) {
       this.snackbar.error(
         'Adicione pelo menos um produto antes de finalizar a venda.'
       );
+      return;
+    }
+    if (this.discountProblem) {
+      this.snackbar.error(this.discountProblem);
+      return;
+    }
+    if (!this.payment) {
+      this.snackbar.error('Escolha a forma de pagamento e, em numerário, o valor entregue.');
       return;
     }
 
@@ -282,13 +318,29 @@ export class SaleComponent implements OnInit {
       sale: {
         clientId: this.selectedClient?.id,
         totalValue: this.sale.totalValue,
-        saleStatus: SaleStatus.COMPLETED
+        saleStatus: SaleStatus.COMPLETED,
+        ...this.payment,
+        ...(this.discountOpen ? {
+          discountType: this.discountType,
+          discountValue: Number(this.discountInput.replace(/\s/g, '').replace(',', '.')),
+          discountReason: this.discountReason.trim()
+        } : {})
       },
       items: this.saleItems
     };
 
-    this.saleService.create(this.saleRequest).subscribe({
-      next: () => {
+    const fingerprint = JSON.stringify(this.saleRequest);
+    if (!this.operationKey || fingerprint !== this.operationPayload) {
+      this.operationKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+      this.operationPayload = fingerprint;
+    }
+    this.isSaving = true;
+    this.saleService.create(this.saleRequest, this.operationKey).pipe(
+      finalize(() => { this.isSaving = false; })
+    ).subscribe({
+      next: (saved) => {
+        this.operationKey = null;
+        this.operationPayload = '';
         this.snackbar.success('Venda registada com sucesso!');
         // Resetar tudo
         this.saleItems = [];
@@ -297,7 +349,10 @@ export class SaleComponent implements OnInit {
         this.form.reset();
         this.form.get('clientId')?.enable();
         this.valueSale = 0;
-        this.countSalas();
+        this.paymentPanel?.reset();
+        this.clearDiscount();
+        this.loadingProducts();
+        if (saved?.id) void this.router.navigate(['/sales/receipt', saved.id]);
       },
       error: (err) => {
         this.snackbar.error(
@@ -313,4 +368,9 @@ export class SaleComponent implements OnInit {
       ? image
       : 'data:image/jpeg;base64,' + image;
   }
+}
+
+// Quantidades têm no máximo 3 casas decimais; evita 0.30000000000000004 ao somar.
+function roundQuantity(value: number): number {
+  return Math.round(value * 1000) / 1000;
 }
