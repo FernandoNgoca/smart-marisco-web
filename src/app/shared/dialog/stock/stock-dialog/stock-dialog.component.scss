@@ -17,8 +17,14 @@ mat-dialog-content { max-height: 72vh; }
 .section-heading { margin: 24px 0 18px; flex-wrap: wrap; }
 .primary-action { background: var(--app-primary); color: white; border-radius: 8px; padding: 4px 18px; }
 .primary-action i { margin-right: 8px; }
+.heading-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.heading-actions .app-button i { margin-right: 8px; }
 .filters { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
 .filters mat-form-field { flex: 1; min-width: 145px; }
+// Etiqueta por cima do contorno, como nos campos outline do Material ao lado.
+.date-filter { position: relative; flex: 1; align-self: flex-start; min-width: 145px; padding-top: 4px; }
+.date-filter span { position: absolute; top: -3px; left: 10px; z-index: 1; padding: 0 4px; background: var(--app-surface); font-size: 12px; line-height: 14px; color: var(--app-muted); }
+.date-filter app-date-input { --date-input-height: 52px; width: 100%; }
 .history-note { margin: 0 0 14px; }
 .table-container { border: 1px solid var(--app-border); border-radius: 12px; overflow: hidden; }
 .table-scroll { max-height: 280px; overflow: auto; }
@@ -33,5 +39,5 @@ td { color: var(--app-text); }
 .error { color: #a52a2a; }
 mat-dialog-actions { padding-top: 16px; }
 @media (max-width: 1000px) { .counters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .counter-card { padding: 16px; } .filters mat-form-field { flex-basis: 100%; } h2 { font-size: 20px; } }
+@media (max-width: 600px) { .counter-card { padding: 16px; } .filters mat-form-field, .date-filter { flex-basis: 100%; } h2 { font-size: 20px; } }
 @media (max-width: 420px) { .counters-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -157,16 +157,15 @@ export class AddStockComponent implements OnInit, OnDestroy {
         quantity: formValue.quantity,
       };
 
-      const operation = this.isEditMode
-        ? this.stockService.update({ ...payload, id: formValue.id })
-        : this.stockService.create(payload);
+      // O stock só muda por movimentos; editar a quantidade passa por "Registar ajuste".
+      const operation = this.stockService.create(payload);
 
       operation.pipe(takeUntil(this.destroyed)).subscribe({
         next: (stock: Stock) => {
           this.isLoading = false;
           this.unlockForm();
           this.dialogRef.close(stock);
-          this.snackbar.success(`Estoque ${this.isEditMode ? 'atualizado' : 'criado'} com sucesso!`);
+          this.snackbar.success(`Stock ${this.isEditMode ? 'atualizado' : 'criado'} com sucesso!`);
         },
         error: (error) => {
           this.isLoading = false;

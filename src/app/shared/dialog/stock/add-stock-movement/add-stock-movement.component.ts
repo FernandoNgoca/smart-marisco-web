@@ -99,7 +99,7 @@ export class AddStockMovementComponent implements OnInit, OnDestroy {
   private handleError(error: any): void {
     const msg = error.error?.detail || error.error?.message
       || error.error?.errors?.map((e: any) => e.message).join(', ')
-      || `Erro ao ${this.isEditMode ? 'atualizar' : 'salvar'} movimento de estoque.`;
+      || `Erro ao ${this.isEditMode ? 'atualizar' : 'salvar'} movimento de stock.`;
     this.saveError = msg;
   }
 
@@ -131,7 +131,7 @@ export class AddStockMovementComponent implements OnInit, OnDestroy {
           this.isLoading = false;
           this.unlockForm();
           this.dialogRef.close(stockMovement);
-          this.snackbar.success(`Movimento de estoque ${this.isEditMode ? 'atualizado' : 'criado'} com sucesso!`);
+          this.snackbar.success(`Movimento de stock ${this.isEditMode ? 'atualizado' : 'criado'} com sucesso!`);
         },
         error: (error) => {
           this.isLoading = false;

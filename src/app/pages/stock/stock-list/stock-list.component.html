@@ -44,7 +44,7 @@
 
     <ng-container matColumnDef="state">
       <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
-      <mat-cell *matCellDef="let stock"><span class="stock-badge" [class.empty]="stock.quantity <= 0" [class.low]="stock.quantity > 0 && stock.quantity <= 5">{{stock.quantity <= 0 ? 'Esgotado' : stock.quantity <= 5 ? 'Stock baixo' : 'Disponível'}}</span></mat-cell>
+      <mat-cell *matCellDef="let stock"><span class="stock-badge" [class.empty]="stock.quantity <= 0" [class.low]="stock.quantity > 0 && stock.quantity <= minStock(stock)" [matTooltip]="'Mínimo de alerta: ' + formatQuantity(minStock(stock)) + ' ' + (stock.product?.unit?.symbol ?? '')">{{stock.quantity <= 0 ? 'Esgotado' : stock.quantity <= minStock(stock) ? 'Stock baixo' : 'Disponível'}}</span></mat-cell>
     </ng-container>
     <ng-container matColumnDef="action">
       <mat-header-cell *matHeaderCellDef >Ações</mat-header-cell>
@@ -58,11 +58,6 @@
         >
           <i class="fa-solid fa-arrow-right-arrow-left"></i>
         </button>
-        <!-- Ícone de editar -->
-        <!-- <button mat-icon-button color="primary" (click)="editarStock(stock)">
-          <i class="fa-solid fa-user-pen"></i>
-        </button> -->
-
         <!-- Ícone de deletar -->
         <button
           mat-icon-button

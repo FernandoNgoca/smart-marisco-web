@@ -28,7 +28,7 @@ export const menuItems: MenuItem[] = [
   {
     link: '/stock',
     icon: 'fa-warehouse',
-    label: 'Estoque',
+    label: 'Stock',
     roles: ['ROLE_MANAGER', 'ROLE_USER']
   },
   {
@@ -45,6 +45,18 @@ export const menuItems: MenuItem[] = [
     roles: ['ROLE_MANAGER']
   },
   {
+    link: '/company',
+    icon: 'fa-building',
+    label: 'Empresa',
+    roles: ['ROLE_ADMIN']
+  },
+  {
+    link: '/activity',
+    icon: 'fa-clock-rotate-left',
+    label: 'Atividade',
+    roles: ['ROLE_ADMIN', 'ROLE_MANAGER']
+  },
+  {
     link: '/support',
     icon: 'fa-headset',
     label: 'Suporte',
@@ -54,6 +66,6 @@ export const menuItems: MenuItem[] = [
 
 // Administrative accounts only see user management and support even when they have additional roles.
 export function menuForRoles(roles: string[]): MenuItem[] {
-  if (roles.includes('ROLE_ADMIN')) return menuItems.filter(item => item.link === '/users/allUser' || item.link === '/support');
+  if (roles.includes('ROLE_ADMIN')) return menuItems.filter(item => ['/users/allUser', '/company', '/activity', '/support'].includes(item.link));
   return menuItems.filter(item => !item.roles || item.roles.some(role => roles.includes(role)));
 }

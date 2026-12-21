@@ -1,0 +1,33 @@
+:host { display: block; color: var(--app-text); }
+
+.intro { margin: 8px 0 20px; font-size: 14px; color: var(--app-muted); }
+
+.company { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
+
+.card { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--app-border); border-radius: 14px; background: var(--app-surface); }
+.card h2 { margin: 0; font-size: 16px; }
+.card small { font-size: 12px; color: var(--app-muted); }
+
+.logo-preview { display: grid; place-items: center; height: 160px; border: 1px dashed var(--app-border); border-radius: 12px; background: #fff; }
+.logo-preview img { max-width: 80%; max-height: 130px; object-fit: contain; }
+.logo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.logo-actions i, .actions i { margin-right: 6px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.field {
+  display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--app-muted);
+  &.wide { grid-column: 1 / -1; }
+  input {
+    box-sizing: border-box; height: 42px; padding: 0 12px; border: 1px solid var(--app-input-outline); border-radius: 8px;
+    background: var(--app-surface); color: var(--app-text); font: inherit; font-size: 14px; font-weight: 400;
+    &:focus { outline: 0; border-color: var(--app-primary); box-shadow: 0 0 0 3px var(--app-primary-soft); }
+  }
+  small { font-weight: 400; }
+}
+.field-error { margin: 0; font-size: 12px; font-weight: 400; color: var(--app-danger) !important; }
+.actions { display: flex; justify-content: flex-end; }
+
+@media (max-width: 800px) {
+  .company { grid-template-columns: minmax(0, 1fr); }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}

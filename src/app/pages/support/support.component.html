@@ -1,10 +1,10 @@
 <div class="content">
   <app-toolbar-title title="Suporte" icon="fa-headset"></app-toolbar-title>
   <section class="support-intro">
-    <img src="assets/log.png" alt="" class="intro-logo" />
+    <img [src]="logo(companyService.current)" alt="" class="intro-logo" />
     <div class="intro-text">
       <h1>Como podemos ajudar?</h1>
-      <p>Guias rápidos para as tarefas do dia a dia no Mariscos do Índico.</p>
+      <p>Guias rápidos para as tarefas do dia a dia no {{ companyService.current.name }}.</p>
       <label class="search" for="support-search">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <span class="sr-only">Pesquisar ajuda</span>
@@ -38,10 +38,32 @@
   <section class="contact-panel" aria-labelledby="contact-title">
     <div><h2 id="contact-title">Ainda precisa de ajuda?</h2>
       <p>Ao contactar o suporte, indique a tela, os passos realizados e a mensagem de erro. Pode juntar uma captura de ecrã.</p>
-      <p *ngIf="!contact.email && !contact.whatsapp">Os contactos de suporte ainda não estão disponíveis. Contacte o responsável pelo sistema na sua organização.</p>
+      <p *ngIf="contactLoaded && !contact.email && !contact.whatsapp">Os contactos de suporte ainda não estão disponíveis. Contacte o responsável pelo sistema na sua organização.</p>
       <p *ngIf="contact.hours"><strong>Atendimento:</strong> {{contact.hours}}</p>
+      <button *ngIf="canEditContacts && !editing" type="button" class="edit-contacts" (click)="startEditing()">
+        <i class="fa-solid fa-pen" aria-hidden="true"></i> Editar contactos
+      </button>
     </div>
-    <div class="contact-actions" *ngIf="contact.email || contact.whatsapp">
+    <form *ngIf="editing" class="contact-form" [formGroup]="contactForm" (ngSubmit)="saveContacts()">
+      <label>Email
+        <input type="email" formControlName="email" maxlength="120" placeholder="suporte@empresa.co.mz" />
+        <small class="field-error" *ngIf="contactForm.controls.email.touched && contactForm.controls.email.invalid">Indique um email válido.</small>
+      </label>
+      <label>WhatsApp
+        <input type="tel" formControlName="whatsapp" placeholder="+258 84 123 4567" />
+        <small class="field-error" *ngIf="contactForm.controls.whatsapp.touched && contactForm.controls.whatsapp.invalid">Use o indicativo do país, por exemplo +258 84 123 4567.</small>
+      </label>
+      <label>Horário de atendimento
+        <input type="text" formControlName="hours" maxlength="120" placeholder="Segunda a sexta, 8h–17h" />
+      </label>
+      <p class="field-error" role="alert" *ngIf="saveError">{{ saveError }}</p>
+      <div class="form-actions">
+        <button type="button" class="secondary" (click)="editing = false" [disabled]="saving">Cancelar</button>
+        <button type="submit" class="primary" [disabled]="saving">{{ saving ? 'A guardar...' : 'Guardar contactos' }}</button>
+      </div>
+      <small class="hint">Deixe um campo vazio para não o mostrar. Os contactos aparecem a todos os utilizadores.</small>
+    </form>
+    <div class="contact-actions" *ngIf="!editing && (contact.email || contact.whatsapp)">
       <a *ngIf="contact.email" [href]="emailLink"><i class="fa-regular fa-envelope" aria-hidden="true"></i> Enviar email</a>
       <a *ngIf="contact.whatsapp" [href]="whatsappLink" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp <span class="sr-only">(abre num novo separador)</span></a>
     </div>

@@ -5,6 +5,7 @@ import { SupportRoutingModule } from './support-routing.module';
 import { SupportComponent } from './support.component';
 import { SupportMaterialModule } from '@app/shared/materials/support-mat.module';
 import { SharedModule } from '@app/shared/shared.module';
+import { ReactiveFormsModule } from '@angular/forms';
 
 
 @NgModule({
@@ -15,7 +16,8 @@ import { SharedModule } from '@app/shared/shared.module';
     CommonModule,
     SupportRoutingModule,
     SupportMaterialModule,
-    SharedModule
+    SharedModule,
+    ReactiveFormsModule
   ]
 })
 export class SupportModule { }

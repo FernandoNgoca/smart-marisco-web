@@ -1,0 +1,67 @@
+<div class="heading">
+  <p>As formas ativas aparecem na Nova venda e ao concluir pedidos, por esta ordem. Desative em vez de apagar: as vendas antigas continuam nos relatórios.</p>
+  <button mat-raised-button class="app-button btn-add" type="button" (click)="add()" *ngIf="!formOpen"><i class="fa-solid fa-plus"></i> Adicionar</button>
+</div>
+
+<form *ngIf="formOpen" class="method-form" [formGroup]="form" (ngSubmit)="save()">
+  <h3>{{ editing ? 'Editar ' + editing.name : 'Nova forma de pagamento' }}</h3>
+  <div class="fields">
+    <label class="field grow">Nome
+      <input formControlName="name" maxlength="60" placeholder="Ex: mKesh" />
+      <small class="field-error" *ngIf="form.controls.name.touched && form.controls.name.invalid">Indique um nome entre 2 e 60 caracteres.</small>
+    </label>
+    <label class="field">Referência
+      <select formControlName="referenceMode" [attr.disabled]="form.controls.requiresChange.value ? true : null">
+        <option *ngFor="let mode of referenceModes" [ngValue]="mode.value">{{ mode.label }}</option>
+      </select>
+    </label>
+    <label class="field small">Ordem
+      <input type="number" formControlName="sortOrder" min="0" max="999" placeholder="Auto" />
+    </label>
+  </div>
+  <label class="check"><input type="checkbox" formControlName="requiresChange" /> Pede o valor entregue e calcula o troco (dinheiro)</label>
+  <p class="code" *ngIf="editing">Código: <strong>{{ editing.code }}</strong> · fixo, para os relatórios antigos não mudarem.</p>
+  <p class="field-error" role="alert" *ngIf="saveError">{{ saveError }}</p>
+  <div class="actions">
+    <button mat-button type="button" class="app-button btn-cancel" (click)="formOpen = false" [disabled]="saving">Cancelar</button>
+    <button mat-raised-button type="submit" class="app-button btn-save" [disabled]="saving">{{ saving ? 'A guardar...' : 'Guardar' }}</button>
+  </div>
+</form>
+
+<p class="status-message error" *ngIf="error" role="alert">{{ error }} <button mat-button class="app-button" (click)="load()">Tentar novamente</button></p>
+
+<div class="app-table-panel">
+  <div class="app-table-scroll">
+    <table class="app-data-table mat-table">
+      <thead>
+        <tr class="mat-header-row">
+          <th class="mat-header-cell mat-column-order" scope="col">Ordem</th>
+          <th class="mat-header-cell mat-column-name" scope="col">Nome</th>
+          <th class="mat-header-cell mat-column-change" scope="col">Troco</th>
+          <th class="mat-header-cell mat-column-reference" scope="col">Referência</th>
+          <th class="mat-header-cell mat-column-state" scope="col">Estado</th>
+          <th class="mat-header-cell mat-column-actions" scope="col">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="mat-row" *ngFor="let method of methods" [class.inactive]="!method.active">
+          <td class="mat-cell mat-column-order">{{ method.sortOrder }}</td>
+          <td class="mat-cell mat-column-name"><i class="fa-solid method-icon" [ngClass]="icon(method)" aria-hidden="true"></i> {{ method.name }}</td>
+          <td class="mat-cell mat-column-change">{{ method.requiresChange ? 'Sim' : 'Não' }}</td>
+          <td class="mat-cell mat-column-reference">{{ referenceLabel(method.referenceMode) }}</td>
+          <td class="mat-cell mat-column-state"><span class="badge" [class.off]="!method.active">{{ method.active ? 'Ativa' : 'Desativada' }}</span></td>
+          <td class="mat-cell mat-column-actions actions-cell">
+            <button mat-icon-button color="primary" type="button" matTooltip="Editar" [attr.aria-label]="'Editar ' + method.name" (click)="edit(method)"><i class="fa-solid fa-pen"></i></button>
+            <button mat-icon-button type="button" [color]="method.active ? 'warn' : 'primary'" [matTooltip]="method.active ? 'Desativar' : 'Reativar'"
+              [attr.aria-label]="(method.active ? 'Desativar ' : 'Reativar ') + method.name" [disabled]="busyId !== null" (click)="toggle(method)">
+              <i class="fa-solid" [class.fa-ban]="method.active" [class.fa-rotate-left]="!method.active"></i>
+            </button>
+          </td>
+        </tr>
+        <tr class="mat-row" *ngIf="!methods.length && !loading">
+          <td class="mat-cell empty" colspan="6">Ainda não há formas de pagamento.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

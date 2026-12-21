@@ -13,8 +13,13 @@
     <div class="brand">
       <img [src]="logoUrl" alt="" class="logo" />
       <div>
-        <h2>Mariscos do Índico</h2>
+        <h2>{{ companyService.current.name }}</h2>
         <p>Recibo de venda</p>
+        <p class="company" *ngIf="companyService.current.nuit">NUIT {{ companyService.current.nuit }}</p>
+        <p class="company" *ngIf="companyService.current.address">{{ companyService.current.address }}</p>
+        <p class="company" *ngIf="companyService.current.phone || companyService.current.email">
+          {{ companyService.current.phone }}<ng-container *ngIf="companyService.current.phone && companyService.current.email"> · </ng-container>{{ companyService.current.email }}
+        </p>
       </div>
     </div>
     <div class="meta">
@@ -43,6 +48,16 @@
   </div>
   <p *ngIf="missingPrices" class="note">Esta venda antiga não tem todos os preços por artigo guardados. O total apresentado é o registado na venda.</p>
   <p *ngIf="sale.roundingAdjustment" class="note">Acerto de arredondamento: {{sale.roundingAdjustment | mtzCurrency}}</p>
+  <dl class="payment discount" *ngIf="sale.discount">
+    <dt>Subtotal</dt><dd>{{sale.discount.subtotal | mtzCurrency}}</dd>
+    <dt>Desconto ({{sale.discount.reason}})</dt><dd>− {{sale.discount.amount | mtzCurrency}}</dd>
+  </dl>
   <div class="total"><span>Total</span><strong>{{sale.total | mtzCurrency}}</strong></div>
-  <p class="thanks">Obrigado pela preferência.</p>
+  <dl class="payment" *ngIf="sale.payment">
+    <dt>Pagamento</dt><dd>{{sale.payment.label}}</dd>
+    <ng-container *ngIf="sale.payment.reference"><dt>Referência</dt><dd>{{sale.payment.reference}}</dd></ng-container>
+    <ng-container *ngIf="sale.payment.amountReceived !== null"><dt>Valor entregue</dt><dd>{{sale.payment.amountReceived | mtzCurrency}}</dd></ng-container>
+    <ng-container *ngIf="sale.payment.change !== null"><dt>Troco</dt><dd>{{sale.payment.change | mtzCurrency}}</dd></ng-container>
+  </dl>
+  <p class="thanks" *ngIf="companyService.current.receiptFooter">{{ companyService.current.receiptFooter }}</p>
 </article>

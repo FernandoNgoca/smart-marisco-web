@@ -18,8 +18,8 @@
 
   <div class="filters-row">
     <div class="dates">
-      <label>De <input type="date" formControlName="from" /></label>
-      <label>Até <input type="date" formControlName="to" [min]="form.value.from || null" /></label>
+      <label>De <app-date-input formControlName="from"></app-date-input></label>
+      <label>Até <app-date-input formControlName="to" [min]="form.value.from"></app-date-input></label>
     </div>
     <div class="presets">
       <button type="button" (click)="setPeriod('today')">Hoje</button>

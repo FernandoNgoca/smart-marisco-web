@@ -29,14 +29,17 @@
     </div>
     <div class="status-message error" *ngIf="stockError" role="alert">{{ stockError }} <button class="app-button" mat-button (click)="refreshStock()">Tentar novamente</button></div>
     <div class="section-heading"><h3>Movimentos de stock</h3>
-      <button mat-flat-button class="app-button primary-action" (click)="abrirDialog()" [disabled]="!stockSelecionado || !!stockError"><i class="fa-solid fa-plus" aria-hidden="true"></i> Registar entrada</button>
+      <div class="heading-actions">
+        <button *ngIf="canAdjust" mat-stroked-button class="app-button" (click)="abrirAjuste()" [disabled]="!stockSelecionado || !!stockError"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Registar ajuste</button>
+        <button mat-flat-button class="app-button primary-action" (click)="abrirDialog()" [disabled]="!stockSelecionado || !!stockError"><i class="fa-solid fa-plus" aria-hidden="true"></i> Registar entrada</button>
+      </div>
     </div>
     <form class="filters" [formGroup]="filters" (ngSubmit)="applyFilters()">
       <mat-form-field appearance="outline"><mat-label>Tipo de movimento</mat-label>
         <mat-select formControlName="type"><mat-option value="">Todos</mat-option><mat-option value="ENTRY">Entradas</mat-option><mat-option value="EXIT">Saídas</mat-option></mat-select>
       </mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Desde</mat-label><input matInput type="date" formControlName="from" [max]="filters.controls.to.value || ''"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Até</mat-label><input matInput type="date" formControlName="to" [min]="filters.controls.from.value || ''"></mat-form-field>
+      <label class="date-filter"><span>Desde</span><app-date-input formControlName="from" [max]="filters.controls.to.value"></app-date-input></label>
+      <label class="date-filter"><span>Até</span><app-date-input formControlName="to" [min]="filters.controls.from.value"></app-date-input></label>
       <button class="app-button" mat-stroked-button type="submit" [disabled]="loading || invalidDates">Filtrar</button>
       <button class="app-button" mat-button type="button" (click)="clearFilters()" [disabled]="loading">Limpar</button>
     </form>

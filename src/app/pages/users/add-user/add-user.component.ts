@@ -36,7 +36,7 @@ export class AddUserComponent implements OnInit, OnDestroy {
   // Permissões disponíveis, com o que cada uma permite (ver app-routing.module.ts).
   readonly roleOptions = [
     { role: 'ROLE_MANAGER', label: 'Gerente', description: 'Tudo o que o Utilizador faz, mais Dashboard, Produtos, Relatórios e Configurações.' },
-    { role: 'ROLE_USER', label: 'Utilizador', description: 'Vendas, pedidos, estoque e clientes.' }
+    { role: 'ROLE_USER', label: 'Utilizador', description: 'Vendas, pedidos, stock e clientes.' }
   ];
 
   get hasMinLength(): boolean {

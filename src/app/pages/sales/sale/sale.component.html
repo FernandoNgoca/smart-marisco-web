@@ -143,15 +143,40 @@
     </div>
 
     <div class="cart-footer">
+      <ng-container *ngIf="discountOpen">
+        <div class="cart-line-total"><span>Subtotal</span><span>{{ valueSale | mtzCurrency }}</span></div>
+        <div class="cart-line-total discount" *ngIf="discountAmount !== null && !discountProblem"><span>Desconto</span><span>− {{ discountAmount | mtzCurrency }}</span></div>
+      </ng-container>
       <div class="cart-total">
         <span>Total</span>
-        <strong>{{ valueSale | mtzCurrency }}</strong>
+        <strong>{{ totalToPay | mtzCurrency }}</strong>
       </div>
+      <ng-container *ngIf="canDiscount && saleItems.length">
+        <button type="button" class="discount-toggle" *ngIf="!discountOpen" (click)="discountOpen = true" [disabled]="isSaving">
+          <i class="fa-solid fa-tag" aria-hidden="true"></i> Aplicar desconto
+        </button>
+        <div class="discount-panel" *ngIf="discountOpen">
+          <div class="discount-row">
+            <div class="discount-type" role="radiogroup" aria-label="Tipo de desconto">
+              <button type="button" role="radio" [attr.aria-checked]="discountType === 'PERCENT'" [class.selected]="discountType === 'PERCENT'" (click)="discountType = 'PERCENT'">%</button>
+              <button type="button" role="radio" [attr.aria-checked]="discountType === 'AMOUNT'" [class.selected]="discountType === 'AMOUNT'" (click)="discountType = 'AMOUNT'">MT</button>
+            </div>
+            <input type="text" inputmode="decimal" [value]="discountInput" (input)="discountInput = $any($event.target).value"
+              [placeholder]="discountType === 'PERCENT' ? 'Ex: 5' : 'Ex: 100,00'" aria-label="Valor do desconto" [disabled]="isSaving" />
+            <button type="button" class="discount-remove" (click)="clearDiscount()" aria-label="Remover desconto" [disabled]="isSaving"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <input type="text" maxlength="120" [value]="discountReason" (input)="discountReason = $any($event.target).value"
+            placeholder="Motivo (ex: cliente habitual)" aria-label="Motivo do desconto" [disabled]="isSaving" />
+          <small [class.problem]="discountProblem">{{ discountProblem || 'Máximo ' + maxDiscountPercent + '% (' + (maxDiscount | mtzCurrency) + '). Fica registado na Atividade.' }}</small>
+        </div>
+      </ng-container>
+      <app-payment-panel class="cart-payment" *ngIf="saleItems.length" [total]="totalToPay" [disabled]="isSaving"
+        (paymentChange)="payment = $event"></app-payment-panel>
       <button
         mat-raised-button
         type="button"
         class="app-button btn-add finish"
-        [disabled]="isSaving || isAdding || saleItems.length === 0"
+        [disabled]="isSaving || isAdding || saleItems.length === 0 || !payment || !!discountProblem"
         (click)="processSale()"
       >
         <i class="fa-solid" [class.fa-check]="!isSaving" [class.fa-spinner]="isSaving"></i>

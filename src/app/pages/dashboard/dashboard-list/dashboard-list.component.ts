@@ -74,6 +74,10 @@ export class DashboardListComponent implements OnInit, OnDestroy {
       error:()=>{this.isLoading=false;this.loadError=true;}
     });
   }
+  plural(count: number, one: string, many: string): string { return count === 1 ? one : many; }
+  /** Quantidades em formato português (199 476,5), como no resto da app. */
+  qty(value: number): string { return new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 3 }).format(value); }
+  percent(value: number): string { return `${new Intl.NumberFormat('pt-PT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)}%`; }
   hasDashboardPermission(): boolean { return !this.auth.hasAnyRole(['ROLE_ADMIN']) && this.auth.hasAnyRole(['ROLE_MANAGER']); }
   formatYAxisTicks(value:number):string {return Math.floor(value).toString();}
   formatRevenue(value:number):string {return new Intl.NumberFormat('pt-PT',{maximumFractionDigits:2}).format(value)+' MZN';}

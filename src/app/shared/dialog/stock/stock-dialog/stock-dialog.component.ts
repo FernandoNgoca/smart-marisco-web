@@ -9,6 +9,8 @@ import { Stock, StockCounters } from '@app/shared/models/stock';
 import { StockMovement } from '@app/shared/models/stockMovement';
 import { DialogData } from '../add-stock/add-stock.component';
 import { AddStockMovementComponent } from '../add-stock-movement/add-stock-movement.component';
+import { AddStockAdjustmentComponent } from '../add-stock-adjustment/add-stock-adjustment.component';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({ selector: 'app-stock-dialog', templateUrl: './stock-dialog.component.html', styleUrls: ['./stock-dialog.component.scss'] })
 export class StockDialogComponent implements OnInit, OnDestroy {
@@ -27,8 +29,11 @@ export class StockDialogComponent implements OnInit, OnDestroy {
   private cancelLoad = new Subject<void>();
   private quantityFormat = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 3 });
   constructor(public dialogRef: MatDialogRef<StockDialogComponent>, private stockService: StockService,
-    private stockMovementService: StockMovementService, private dialog: MatDialog,
+    private stockMovementService: StockMovementService, private dialog: MatDialog, private auth: AuthService,
     @Inject(MAT_DIALOG_DATA) public data: DialogData) {}
+
+  /** Quebras e ajustes são só do gerente (a API também o exige). */
+  get canAdjust(): boolean { return this.auth.hasAnyRole(['ROLE_MANAGER']) && !this.auth.hasAnyRole(['ROLE_ADMIN']); }
 
   get unit(): string { return this.stockSelecionado?.product?.unit?.symbol || this.stockSelecionado?.product?.unit?.name || ''; }
   get invalidDates(): boolean {
@@ -80,8 +85,14 @@ export class StockDialogComponent implements OnInit, OnDestroy {
   abrirDialog(): void {
     if (!this.stockSelecionado) return;
     this.dialog.open(AddStockMovementComponent, { width: '600px', data: { stock: this.stockSelecionado } })
-      .afterClosed().pipe(takeUntil(this.destroyed)).subscribe(result => {
-        if (result) { this.pageIndex = 0; this.loadMovements(); this.refreshStock(); }
-      });
+      .afterClosed().pipe(takeUntil(this.destroyed)).subscribe(result => this.afterMovement(result));
+  }
+  abrirAjuste(): void {
+    if (!this.stockSelecionado) return;
+    this.dialog.open(AddStockAdjustmentComponent, { width: '560px', maxWidth: '95vw', data: { stock: this.stockSelecionado } })
+      .afterClosed().pipe(takeUntil(this.destroyed)).subscribe(result => this.afterMovement(result));
+  }
+  private afterMovement(result: unknown): void {
+    if (result) { this.pageIndex = 0; this.loadMovements(); this.refreshStock(); }
   }
 }

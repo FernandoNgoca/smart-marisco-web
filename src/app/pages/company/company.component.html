@@ -1,0 +1,56 @@
+<div class="content">
+  <app-toolbar-title title="Empresa" icon="fa-building"></app-toolbar-title>
+  <p class="intro">Estes dados aparecem no recibo, nos relatórios (PDF e Excel), no login e na barra superior.</p>
+
+  <form class="company" [formGroup]="form" (ngSubmit)="save()">
+    <section class="card logo-card">
+      <h2>Logótipo</h2>
+      <div class="logo-preview"><img [src]="preview" alt="Logótipo atual" /></div>
+      <input #file type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="chooseLogo(file)" />
+      <div class="logo-actions">
+        <button mat-stroked-button type="button" class="app-button" (click)="file.click()" [disabled]="processing || saving">
+          <i class="fa-solid fa-upload" aria-hidden="true"></i> {{ logo ? 'Substituir' : 'Carregar logótipo' }}
+        </button>
+        <button mat-button type="button" class="app-button" *ngIf="logo" (click)="useOriginalLogo()" [disabled]="saving">Usar o original</button>
+      </div>
+      <small>PNG, JPG ou WebP. É reduzido para 400 px e guardado em PNG.</small>
+      <p class="field-error" *ngIf="logoError" role="alert">{{ logoError }}</p>
+      <p *ngIf="processing" role="status">A processar imagem...</p>
+    </section>
+
+    <section class="card">
+      <h2>Dados</h2>
+      <div class="grid">
+        <label class="field wide">Nome comercial
+          <input formControlName="name" maxlength="120" />
+          <small class="field-error" *ngIf="form.controls.name.touched && form.controls.name.invalid">Indique o nome (2 a 120 caracteres).</small>
+        </label>
+        <label class="field">NUIT
+          <input formControlName="nuit" inputmode="numeric" maxlength="11" placeholder="9 dígitos" />
+          <small class="field-error" *ngIf="form.controls.nuit.touched && form.controls.nuit.invalid">O NUIT tem 9 dígitos.</small>
+        </label>
+        <label class="field">Telefone
+          <input formControlName="phone" maxlength="30" placeholder="+258 84 123 4567" />
+          <small class="field-error" *ngIf="form.controls.phone.touched && form.controls.phone.invalid">Use só números, espaços, +, ( ) e -.</small>
+        </label>
+        <label class="field wide">Morada
+          <input formControlName="address" maxlength="200" placeholder="Av. Marginal, 100, Maputo" />
+        </label>
+        <label class="field wide">Email
+          <input type="email" formControlName="email" maxlength="120" placeholder="geral@empresa.co.mz" />
+          <small class="field-error" *ngIf="form.controls.email.touched && form.controls.email.invalid">Indique um email válido.</small>
+        </label>
+        <label class="field wide">Rodapé do recibo
+          <input formControlName="receiptFooter" maxlength="200" placeholder="Obrigado pela preferência." />
+          <small>Deixe vazio para não mostrar.</small>
+        </label>
+      </div>
+      <p class="field-error" *ngIf="saveError" role="alert">{{ saveError }}</p>
+      <div class="actions">
+        <button mat-raised-button type="submit" class="app-button btn-save" [disabled]="saving || processing">
+          <i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> {{ saving ? 'A guardar...' : 'Guardar' }}
+        </button>
+      </div>
+    </section>
+  </form>
+</div>

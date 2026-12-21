@@ -4,6 +4,7 @@ import { SettingsComponent } from './settings.component';
 import { CategoryComponent } from './category/category.component';
 import { SpeciesComponent } from './species/species.component';
 import { UnitComponent } from './unit/unit.component';
+import { PaymentMethodComponent } from './payment-method/payment-method.component';
 
 const routes: Routes = [
   {
@@ -28,6 +29,10 @@ const routes: Routes = [
       path: 'unit',
       component: UnitComponent,
     },
+      {
+        path: 'payment',
+        component: PaymentMethodComponent
+      },
 
     ]
   }];

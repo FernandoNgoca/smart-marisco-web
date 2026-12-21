@@ -58,6 +58,13 @@
       <mat-error *ngIf="form.get('salePrice')?.hasError('price')">Use um valor entre 0,01 e 99 999 999,99, com até 2 casas decimais.</mat-error>
     </mat-form-field>
   </div>
+  <h3>Alerta de stock</h3>
+  <mat-form-field appearance="outline">
+    <mat-label>Stock mínimo de alerta ({{ unitSymbol || 'unidade' }})</mat-label>
+    <input matInput type="number" inputmode="decimal" min="0" step="0.001" formControlName="minStock" [placeholder]="'Por omissão: ' + defaultMinStock" />
+    <mat-hint>Com esta quantidade ou menos, o produto aparece em "Produtos a repor". Vazio usa {{ defaultMinStock }}.</mat-hint>
+    <mat-error>Use uma quantidade entre 0 e 9 999 999,999, com até 3 casas decimais.</mat-error>
+  </mat-form-field>
   <h3>Informações adicionais</h3>
   <mat-form-field appearance="outline">
     <mat-label>Descrição (opcional)</mat-label>
@@ -78,6 +85,15 @@
     <div *ngIf="imagePreview" class="image-preview-container"><img [src]="imagePreview" alt="Pré-visualização do produto" /></div>
     <small *ngIf="isViewMode && !imagePreview">Sem imagem.</small>
   </div>
+  <ng-container *ngIf="priceHistory.length">
+    <h3>Histórico de preços</h3>
+    <ul class="price-history">
+      <li *ngFor="let entry of priceHistory">
+        <span>{{ entry.summary.substring(entry.summary.indexOf(': ') + 2) }}</span>
+        <small>{{ entry.user || 'Sistema' }} · {{ entry.date | date:'dd/MM/yyyy HH:mm' }}</small>
+      </li>
+    </ul>
+  </ng-container>
   <p *ngIf="saveError" class="field-error" role="alert">{{ saveError }}</p>
 </mat-dialog-content>
 <mat-dialog-actions class="app-action-row" align="end">

@@ -390,6 +390,33 @@
   }
 }
 
+.cart-payment { margin-bottom: 14px; }
+
+.cart-line-total { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 14px; color: var(--app-muted); font-variant-numeric: tabular-nums; }
+.cart-line-total.discount { color: var(--app-success); font-weight: 600; }
+
+.discount-toggle {
+  display: inline-flex; align-items: center; gap: 6px; margin: -6px 0 12px; padding: 0; border: 0; background: none;
+  color: var(--app-link); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  &:hover { text-decoration: underline; }
+}
+
+.discount-panel {
+  display: grid; gap: 8px; margin-bottom: 14px; padding: 10px; border: 1px dashed var(--app-border); border-radius: 10px; background: var(--app-surface);
+  input { box-sizing: border-box; height: 38px; padding: 0 10px; border: 1px solid var(--app-input-outline, var(--app-border)); border-radius: 8px;
+    background: var(--app-surface); color: var(--app-text); font: inherit; font-size: 14px; min-width: 0; }
+  input:focus { outline: 0; border-color: var(--app-primary); box-shadow: 0 0 0 3px var(--app-primary-soft); }
+  small { font-size: 12px; color: var(--app-muted); }
+  small.problem { color: var(--app-danger); }
+}
+.discount-row { display: flex; gap: 8px; align-items: center; }
+.discount-row input { flex: 1; width: 0; }
+.discount-panel > input { width: 100%; }
+.discount-type { display: inline-flex; border: 1px solid var(--app-border); border-radius: 8px; overflow: hidden; }
+.discount-type button { min-width: 40px; height: 36px; border: 0; background: var(--app-surface); color: var(--app-text); font: inherit; font-weight: 600; cursor: pointer; }
+.discount-type button.selected { background: var(--app-primary); color: white; }
+.discount-remove { width: 36px; height: 36px; border: 1px solid var(--app-border); border-radius: 8px; background: var(--app-surface); color: var(--app-muted); cursor: pointer; }
+
 button.app-button.mat-button-base.finish {
   width: 100%;
   min-height: 52px;

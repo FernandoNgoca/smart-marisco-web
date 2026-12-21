@@ -83,6 +83,8 @@
     color: var(--app-muted);
   }
 
+  app-date-input { --date-input-height: 38px; --date-input-font-size: 13px; min-width: 140px; }
+
   input {
     height: 38px;
     padding: 0 10px;

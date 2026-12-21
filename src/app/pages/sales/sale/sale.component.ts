@@ -12,6 +12,8 @@ import { StockService } from '@app/services/stock.service';
 import { Client } from '@app/shared/models/client';
 import { Product } from '@app/shared/models/product';
 import { Sale, SaleItem, SaleRequest, SaleStatus } from '@app/shared/models/sale';
+import { PaymentPanelComponent, PaymentState } from '@app/shared/components/payment-panel/payment-panel.component';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   selector: 'app-sale',
@@ -21,6 +23,9 @@ import { Sale, SaleItem, SaleRequest, SaleStatus } from '@app/shared/models/sale
 export class SaleComponent implements OnInit, OnDestroy {
 
   @ViewChild('quantityInput') quantityInput?: ElementRef<HTMLInputElement>;
+  @ViewChild(PaymentPanelComponent) paymentPanel?: PaymentPanelComponent;
+  /** Pagamento escolhido no carrinho; null enquanto faltar a forma ou o valor entregue. */
+  payment: PaymentState = null;
 
   dataSource = new MatTableDataSource<SaleItem>();
   saleItems: SaleItem[] = [];
@@ -52,7 +57,8 @@ export class SaleComponent implements OnInit, OnDestroy {
     private saleService: SaleService,
     private stockService: StockService,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private auth: AuthService
   ) {
     this.form = this.fb.group({
       productId: [null,],
@@ -141,6 +147,49 @@ export class SaleComponent implements OnInit, OnDestroy {
     return `${first} ${last}`.trim();
   }
 
+  /** Desconto do Gerente no carrinho; a API volta a calcular e a validar (limite de 20%, motivo obrigatório). */
+  readonly maxDiscountPercent = 20;
+  discountOpen = false;
+  discountType: 'PERCENT' | 'AMOUNT' = 'PERCENT';
+  discountInput = '';
+  discountReason = '';
+
+  get canDiscount(): boolean { return this.auth.hasAnyRole(['ROLE_MANAGER']) && !this.auth.hasAnyRole(['ROLE_ADMIN']); }
+
+  private round(value: number): number { return Math.round((value + Number.EPSILON) * 100) / 100; }
+
+  /** Valor do desconto em MT, ou null se o campo estiver vazio ou inválido. */
+  get discountAmount(): number | null {
+    const text = this.discountInput.replace(/\s/g, '').replace(',', '.');
+    if (!this.discountOpen || !/^\d+(\.\d{1,2})?$/.test(text) || Number(text) <= 0) return null;
+    return this.discountType === 'PERCENT' ? this.round(this.valueSale * Number(text) / 100) : this.round(Number(text));
+  }
+
+  get maxDiscount(): number { return this.round(this.valueSale * this.maxDiscountPercent / 100); }
+
+  /** Mensagem do que falta para o desconto ser válido; vazio quando está pronto. */
+  get discountProblem(): string {
+    if (!this.discountOpen) return '';
+    const amount = this.discountAmount;
+    if (amount === null) return 'Indique um desconto maior que zero, com até 2 casas decimais.';
+    if (amount > this.maxDiscount) return `O desconto não pode passar de ${this.maxDiscountPercent}% do valor.`;
+    if (this.discountReason.trim().length < 3) return 'Indique o motivo do desconto.';
+    return '';
+  }
+
+  /** Total a pagar: o subtotal menos o desconto, quando o desconto é válido. */
+  get totalToPay(): number {
+    const amount = this.discountAmount;
+    return amount !== null && !this.discountProblem ? this.round(this.valueSale - amount) : this.valueSale;
+  }
+
+  clearDiscount(): void {
+    this.discountOpen = false;
+    this.discountInput = '';
+    this.discountReason = '';
+    this.discountType = 'PERCENT';
+  }
+
   calculateTotal() {
     const total = this.saleItems.reduce((sum, item) => {
       const price = item.product?.salePrice || 0;
@@ -201,7 +250,7 @@ export class SaleComponent implements OnInit, OnDestroy {
         product.stockQuantity = stock.quantity;
         if (stock.quantity < wanted) {
           this.snackbar.error(
-            `Estoque insuficiente. Disponível: ${stock.quantity} ${product.unit?.symbol ?? 'unidade(s)'}.`
+            `Stock insuficiente. Disponível: ${stock.quantity} ${product.unit?.symbol ?? 'unidade(s)'}.`
           );
           return;
         } else {
@@ -210,7 +259,7 @@ export class SaleComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.snackbar.error(
-          'Não foi possível verificar o estoque do produto. Tente novamente.', err
+          'Não foi possível verificar o stock do produto. Tente novamente.', err
         );
       }
     });
@@ -239,7 +288,7 @@ export class SaleComponent implements OnInit, OnDestroy {
     if (quantityValidator(new FormControl(input.value))) {
       this.snackbar.error(QUANTITY_MESSAGE);
     } else if (available != null && quantity > available) {
-      this.snackbar.error(`Estoque insuficiente. Disponível: ${available} ${item.product.unit?.symbol ?? 'unidade(s)'}.`);
+      this.snackbar.error(`Stock insuficiente. Disponível: ${available} ${item.product.unit?.symbol ?? 'unidade(s)'}.`);
     } else {
       item.quantity = quantity;
       this.calculateTotal();
@@ -256,12 +305,26 @@ export class SaleComponent implements OnInit, OnDestroy {
       );
       return;
     }
+    if (this.discountProblem) {
+      this.snackbar.error(this.discountProblem);
+      return;
+    }
+    if (!this.payment) {
+      this.snackbar.error('Escolha a forma de pagamento e, em numerário, o valor entregue.');
+      return;
+    }
 
     this.saleRequest = {
       sale: {
         clientId: this.selectedClient?.id,
         totalValue: this.sale.totalValue,
-        saleStatus: SaleStatus.COMPLETED
+        saleStatus: SaleStatus.COMPLETED,
+        ...this.payment,
+        ...(this.discountOpen ? {
+          discountType: this.discountType,
+          discountValue: Number(this.discountInput.replace(/\s/g, '').replace(',', '.')),
+          discountReason: this.discountReason.trim()
+        } : {})
       },
       items: this.saleItems
     };
@@ -286,6 +349,8 @@ export class SaleComponent implements OnInit, OnDestroy {
         this.form.reset();
         this.form.get('clientId')?.enable();
         this.valueSale = 0;
+        this.paymentPanel?.reset();
+        this.clearDiscount();
         this.loadingProducts();
         if (saved?.id) void this.router.navigate(['/sales/receipt', saved.id]);
       },

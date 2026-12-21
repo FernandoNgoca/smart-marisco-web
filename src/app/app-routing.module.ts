@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { MainLayoutComponent } from './pages/main-layout/main-layout.component';
+import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { AuthGuard } from './services/auth.guard';
 
 const routes: Routes = [
@@ -10,6 +11,17 @@ const routes: Routes = [
     loadChildren: () =>
       import('./pages/auth/auth.module').then(m => m.AuthModule)
   },
+
+  // Endereços antigos; têm de vir antes do layout, cujo '**' apanharia tudo.
+  { path: 'pages/settings', redirectTo: 'settings', pathMatch: 'prefix' },
+
+  { path: 'pages/product', redirectTo: 'product', pathMatch: 'prefix' },
+
+  { path: 'pages/client', redirectTo: 'client', pathMatch: 'prefix' },
+
+  { path: 'pages/stock', redirectTo: 'stock', pathMatch: 'prefix' },
+
+  { path: 'pages/sales', redirectTo: 'sales', pathMatch: 'prefix' },
 
   {
     path: '',
@@ -27,6 +39,16 @@ const routes: Routes = [
         data: { roles: ['ROLE_MANAGER'] },
         loadChildren: () =>
           import('./pages/dashboard/dashboard.module').then(m => m.DashboardModule)
+      },
+      {
+        path: 'company',
+        data: { roles: ['ROLE_ADMIN'] },
+        loadChildren: () => import('./pages/company/company.module').then(m => m.CompanyModule)
+      },
+      {
+        path: 'activity',
+        data: { roles: ['ROLE_ADMIN', 'ROLE_MANAGER'] },
+        loadChildren: () => import('./pages/activity/activity.module').then(m => m.ActivityModule)
       },
       { path: 'reports', data: { roles: ['ROLE_MANAGER'] }, loadChildren: () => import('./pages/reports/reports.module').then(m => m.ReportsModule) },
       {
@@ -74,19 +96,11 @@ const routes: Routes = [
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'
-      }
+      },
+      // Endereço desconhecido: com sessão mostra a página 404 dentro do layout; sem sessão o guard leva ao login.
+      { path: '**', component: NotFoundComponent }
     ]
   },
-
-  { path: 'pages/settings', redirectTo: 'settings', pathMatch: 'prefix' },
-
-  { path: 'pages/product', redirectTo: 'product', pathMatch: 'prefix' },
-
-  { path: 'pages/client', redirectTo: 'client', pathMatch: 'prefix' },
-
-  { path: 'pages/stock', redirectTo: 'stock', pathMatch: 'prefix' },
-
-  { path: 'pages/sales', redirectTo: 'sales', pathMatch: 'prefix' },
 
   {
     path: '**',

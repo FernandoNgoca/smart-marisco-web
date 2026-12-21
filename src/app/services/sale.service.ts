@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable } from "@angular/core";
-import { Sale, SaleRequest } from "@app/shared/models/sale";
+import { Payment, Sale, SaleRequest } from "@app/shared/models/sale";
 import { map, Observable } from "rxjs";
 import { environment } from "src/environments/environment";
 
@@ -78,8 +78,8 @@ export class SaleService {
     return this.http.put<Sale>(`${this.baseURL}/orders/${id}`, request);
   }
 
-  completeOrder(id: number, version: number): Observable<Sale> {
-    return this.http.post<Sale>(`${this.baseURL}/orders/${id}/complete`, { version });
+  completeOrder(id: number, version: number, payment: Payment): Observable<Sale> {
+    return this.http.post<Sale>(`${this.baseURL}/orders/${id}/complete`, { version, ...payment });
   }
 
   cancelOrder(id: number, version: number): Observable<Sale> {
