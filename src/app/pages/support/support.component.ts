@@ -116,6 +116,6 @@ export class SupportComponent implements OnInit, OnDestroy {
   get visibleQuestions(): Question[] {
     return this.questions.filter(question => this.allowed(question.audience) && this.matches(question.title + ' ' + question.answer));
   }
-  get emailLink(): string { return 'mailto:' + this.contact.email + '?subject=' + encodeURIComponent('Suporte — SmartMarisco'); }
+  get emailLink(): string { return 'mailto:' + this.contact.email + '?subject=' + encodeURIComponent('Suporte — AquaTerra'); }
   get whatsappLink(): string { return 'https://wa.me/' + this.contact.whatsapp.replace(/\D/g, ''); }
 }

@@ -136,7 +136,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
     const toolbar=add('div','',doc.body,'toolbar');const button=add('button','Imprimir / Guardar como PDF',toolbar);button.onclick=()=>win.print();
     const header=add('header','');
     const logo=doc.createElement('img');logo.alt='';logo.src=companyLogo(this.companyService.current);header.appendChild(logo);
-    const brand=add('div','',header,'brand');add('strong',this.companyService.current.name,brand);add('span','Gestão de vendas de mariscos',brand);
+    const brand=add('div','',header,'brand');add('strong',this.companyService.current.name,brand);add('span','Gestão de vendas e stock',brand);
     const meta=add('div','',header,'meta');add('h1',report.title,meta);add('div',this.period(report.period),meta);add('div',`Gerado em ${this.format(report.generatedAt,'date')}`,meta);
     const metrics=add('div','',doc.body,'metrics');
     report.metrics.forEach(m=>{const box=add('div','',metrics,'metric');add('span',m.label,box);add('strong',this.format(m.value,m.kind),box);});
