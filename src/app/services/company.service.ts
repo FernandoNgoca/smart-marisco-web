@@ -15,7 +15,7 @@ export interface Company {
 }
 
 export const DEFAULT_COMPANY: Company = {
-  name: 'Mariscos do Índico', nuit: '', address: '', phone: '', email: '', receiptFooter: 'Obrigado pela preferência.', logo: ''
+  name: 'AquaTerra', nuit: '', address: '', phone: '', email: '', receiptFooter: 'Obrigado pela preferência.', logo: ''
 };
 
 /** Logótipo a mostrar: o carregado pelo Administrador ou o original (URL absoluto, para a janela de impressão). */
