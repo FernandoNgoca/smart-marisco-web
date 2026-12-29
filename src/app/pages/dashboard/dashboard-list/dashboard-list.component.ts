@@ -43,6 +43,7 @@ export class DashboardListComponent implements OnInit, OnDestroy {
   maxDate = this.localDate(new Date());
   yAxisTicks = [0,1];
   readonly chartColors = {name:'marisco',selectable:true,group:ScaleType.Ordinal,domain:['#0077b6']};
+  readonly revenueColors = {name:'terra',selectable:true,group:ScaleType.Ordinal,domain:['#2d7a4f']};
   private cancel = new Subject<void>();
   private destroyed = new Subject<void>();
   constructor(private dashboardService: DashboardService, private auth: AuthService) {}
