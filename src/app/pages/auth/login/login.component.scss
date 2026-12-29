@@ -23,7 +23,7 @@
   padding: 48px 56px;
   overflow: hidden;
   color: white;
-  background: linear-gradient(150deg, #00456b 0%, #0077b6 55%, #0096d6 100%);
+  background: linear-gradient(150deg, #00456b 0%, #0077b6 45%, #1d8a8a 75%, #2d7a4f 100%); // água → terra, como o logo
 
   // Ondas suaves no fundo, a lembrar o mar.
   &::after {
@@ -131,7 +131,7 @@
   text-align: center;
   font-size: 15px;
   font-weight: 700;
-  color: var(--app-link);
+  color: var(--app-accent);
 
   @media (max-width: 900px) { display: block; }
 }

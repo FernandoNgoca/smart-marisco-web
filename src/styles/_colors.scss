@@ -28,6 +28,9 @@ html[data-theme="dark"] {
   --app-primary-hover: #00669d;
   --app-primary-active: #005584;
   --app-primary-soft: #e3f2fb;
+  // Verde "Terra" do logo AquaTerra: segunda cor da marca (não usar para estados de sucesso).
+  --app-accent: #2d6a49;
+  --app-accent-soft: #e8f3ec;
   --app-header: linear-gradient(135deg, #005f92, #0077b6); // botões e cabeçalhos de diálogos
   --app-text: #0f2537;
   --app-muted: #5b6b7a;
@@ -56,6 +59,8 @@ html[data-theme="dark"] {
   --app-primary-hover: #2b8fd0;
   --app-primary-active: #146aa3;
   --app-primary-soft: rgba(91, 184, 234, .14);
+  --app-accent: #7cc85c;
+  --app-accent-soft: rgba(124, 200, 92, .14);
   --app-warning-soft: rgba(251, 191, 36, .12);
   --app-link: #7cc8f0;
   --app-header: linear-gradient(135deg, #146aa3, #1a7fc0);
