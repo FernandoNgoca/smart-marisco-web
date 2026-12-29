@@ -119,7 +119,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
       .toolbar{margin-bottom:16px}.toolbar button{padding:10px 16px;border:0;border-radius:8px;background:#0077b6;color:#fff;font:inherit;font-weight:600;cursor:pointer}
       header{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:3px solid #0077b6}
       header img{width:72px;height:72px;object-fit:contain}
-      header .brand{flex:1}header .brand strong{display:block;font-size:20px;color:#0077b6}header .brand span{color:#5b6b7a}
+      header .brand{flex:1}header .brand strong{display:block;font-size:20px;color:#2d6a49}header .brand span{color:#5b6b7a}
       header .meta{text-align:right;color:#5b6b7a}header .meta h1{margin:0 0 4px;font-size:18px;color:#0f2537}
       .metrics{display:flex;gap:12px;margin:16px 0}
       .metric{flex:1;padding:10px 14px;border:1px solid #e4e9ef;border-radius:8px}

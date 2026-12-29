@@ -45,7 +45,7 @@ const RECEIPT_PRINT_CSS=`
   article{max-width:760px;margin:auto}
   header{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:3px solid #0077b6;padding-bottom:16px;margin-bottom:20px}
   .brand{display:flex;align-items:center;gap:14px}.logo{width:64px;height:64px;object-fit:contain}
-  h2{margin:0 0 2px;font-size:20px;color:#0077b6}h3{margin:0 0 4px;font-size:18px}p{margin:4px 0}header p{color:#5b6b7a}.meta{text-align:right}
+  h2{margin:0 0 2px;font-size:20px;color:#2d6a49}h3{margin:0 0 4px;font-size:18px}p{margin:4px 0}header p{color:#5b6b7a}.meta{text-align:right}
   .parties{display:flex;flex-wrap:wrap;gap:8px 32px}.parties p{display:flex;flex-direction:column}.parties span{font-size:12px;color:#5b6b7a}
   table{width:100%;border-collapse:collapse;margin:20px 0}th{background:#f5f7fa;color:#5b6b7a;font-size:12px}
   th,td{padding:10px 8px;border-bottom:1px solid #e4e9ef;text-align:left;overflow-wrap:anywhere}

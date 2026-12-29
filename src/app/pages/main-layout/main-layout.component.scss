@@ -106,13 +106,13 @@ mat-toolbar-row {
     }
 
     .active {
-      background-color: var(--app-primary-soft);
+      background-color: var(--app-accent-soft);
     }
   }
 }
 
-.sidenav mat-nav-list .active { color: var(--app-link); font-weight: 600; }
-.sidenav mat-nav-list .active .mat-icon { color: var(--app-link); }
+.sidenav mat-nav-list .active { color: var(--app-accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--app-accent); }
+.sidenav mat-nav-list .active .mat-icon { color: var(--app-accent); }
 
 @media (max-width: 600px) {
   .page-spacer { height: 76px; }
